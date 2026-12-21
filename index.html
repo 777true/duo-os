@@ -153,7 +153,7 @@ button:focus-visible{outline:2px solid #e8d6a9;outline-offset:3px}
 </div>
 
 <div class="scene-wrap">
-<canvas id="world" width="360" height="420"></canvas>
+<canvas id="world" width="720" height="840"></canvas>
 <div class="scene-hint" id="sceneHint">Нажми на землю, чтобы персонаж пошёл туда</div>
 </div>
 
@@ -229,6 +229,7 @@ let refreshTimer=null,animationFrame=null,isRefreshing=false;
 let locationNow="village",eventsCache=[],photoCache=[];
 let hugStart=0,hugUntil=0,lastHugId=null,remote={x:220,y:300,location:"village"};
 const canvas=document.getElementById("world"),ctx=canvas.getContext("2d");
+ctx.scale(2,2);
 ctx.imageSmoothingEnabled=false;
 
 const names={village:"Деревня",home:"Домик",forest:"Лес",lake:"Озеро"};
@@ -564,8 +565,69 @@ function drawSceneDetails(){
   }
  }
 }
+function drawPixelTexture(){
+ const seed=(x,y)=>{let n=(x*374761393+y*668265263+locationNow.length*1442695041)>>>0;n=(n^(n>>>13))*1274126177;return ((n^(n>>>16))>>>0)/4294967295};
+ const speck=(x,y,w,h,c)=>rect(x,y,w,h,c);
+ if(locationNow==="village"){
+  // Fine grass blades, soil flecks and worn path stones.
+  for(let i=0;i<230;i++){
+   const x=4+seed(i,7)*350,y=205+seed(i,19)*208;
+   const palette=["#6f9167","#bdd09a","#547a54","#d2c19a","#8da77a"];
+   speck(x,y,1+(i%3),1+(i%2),palette[i%palette.length]);
+  }
+  for(let i=0;i<45;i++){
+   const x=145+seed(i,41)*72,y=205+seed(i,53)*210;
+   speck(x,y,2+(i%3),1,"#a18c6b");
+  }
+  // Tiny roof tiles and timber grain.
+  for(let y=76;y<132;y+=7)for(let x=91+(y%2?0:8);x<242;x+=16){
+   speck(x,y,7,2,"#986b5a");speck(x+2,y+2,2,1,"#b17d68");
+  }
+  for(let y=151;y<254;y+=11){speck(86,y,3,5,"#b39a75");speck(244,y+4,3,5,"#b39a75")}
+ }else if(locationNow==="home"){
+  // Warm floorboard grain, rug weave and tiny wall imperfections.
+  for(let y=208;y<368;y+=13){
+   speck(30,y,300,1,"#b99b78");
+   for(let x=38+(y%3)*7;x<322;x+=37)speck(x,y+3,9,1,"#c6aa84");
+  }
+  for(let i=0;i<85;i++){
+   const x=150+seed(i,61)*60,y=305+seed(i,73)*39;
+   speck(x,y,1+(i%3),1,"#e0ad91");
+  }
+  for(let i=0;i<55;i++){
+   const x=32+seed(i,83)*295,y=52+seed(i,97)*135;
+   speck(x,y,1,1,"#b99b78");
+  }
+ }else if(locationNow==="forest"){
+  // Layered leaf pixels, moss, ground cover and scattered forest litter.
+  for(let i=0;i<310;i++){
+   const x=seed(i,101)*360,y=210+seed(i,113)*205;
+   const palette=["#355d45","#86a66c","#a2b77b","#456d4d","#c0b27a"];
+   speck(x,y,1+(i%3),1+(i%2),palette[i%palette.length]);
+  }
+  for(let i=0;i<26;i++){
+   const x=seed(i,127)*350,y=300+seed(i,139)*105;
+   speck(x,y,4,2,"#b7a16d");speck(x+2,y-2,2,2,"#d4c28a");
+  }
+  for(let i=0;i<36;i++){
+   const x=seed(i,149)*350,y=40+seed(i,151)*165;
+   speck(x,y,2,2,i%2?"#789967":"#547b57");
+  }
+ }else if(locationNow==="lake"){
+  // Water depth variation and small broken reflections.
+  for(let i=0;i<260;i++){
+   const x=30+seed(i,163)*300,y=118+seed(i,179)*225;
+   const palette=["#6fa3a2","#91c0b3","#477f89","#b5d5c1","#5d9295"];
+   speck(x,y,2+(i%5),1,palette[i%palette.length]);
+  }
+  for(let i=0;i<42;i++){
+   const x=38+seed(i,181)*284,y=145+seed(i,191)*180;
+   speck(x,y,5+(i%4)*2,1,"#c6e2d0");
+  }
+ }
+}
 function drawWorld(){
-drawGround();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();
+drawGround();drawPixelTexture();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();
 const skyLabel=drawSkyCycle(),weatherLabel=drawWeather();
 let c=own(),other=otherType();
 function shadow(x,y,w=42){
