@@ -21,7 +21,12 @@ small,.muted{color:#9ba7b5}
 .counter{display:flex;justify-content:space-between;align-items:center}
 .scene-wrap{position:relative;margin-top:13px;border:5px solid #343d43;border-radius:13px;overflow:hidden;background:#303b3c}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation}
-.scene-hint{position:absolute;bottom:7px;left:0;right:0;text-align:center;font-size:9px;color:white;text-shadow:1px 1px #333;pointer-events:none}
+.scene-hint{position:absolute;top:7px;left:0;right:0;text-align:center;font-size:9px;color:white;text-shadow:1px 1px #333;pointer-events:none}
+.scene-action{position:absolute;z-index:3;left:50%;bottom:13px;transform:translateX(-50%);width:calc(100% - 24px);max-width:330px;display:flex;align-items:center;gap:8px;padding:7px 8px 7px 12px;border:1px solid #d5c49a88;border-radius:12px;background:#17231fdf;box-shadow:0 3px 12px #07110dcc;backdrop-filter:blur(4px)}
+.scene-action-status{flex:1;min-width:0;color:#f2e5c7;font-size:9px;line-height:1.35;text-shadow:0 1px 2px #000}
+.scene-action button{flex:0 0 auto;min-width:112px;padding:11px 10px;background:#718d70;border:1px solid #b5c99b;color:#101a13;font-weight:bold;font-size:10px;box-shadow:0 2px 0 #344b39}
+.scene-action button:disabled{background:#46564b;color:#c2c9b8;opacity:1;border-color:#677568}
+.activity-card #activityButton{display:none}
 .location-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 button{background:#303b46;color:#f0eee4;border:1px solid #52606c;border-radius:9px;padding:12px 7px;font-family:inherit;font-size:11px}
 button:active{background:#596d79;transform:scale(.98)}
@@ -169,6 +174,7 @@ button:focus-visible{outline:2px solid #e8d6a9;outline-offset:3px}
 
 <div class="scene-wrap">
 <canvas id="world" width="720" height="840"></canvas>
+<div class="scene-action" id="sceneAction"><div class="scene-action-status" id="sceneActionStatus">Маленькое дело ждёт вас ♡</div><button id="activityButton" onclick="doActivity()">НАЧАТЬ</button></div>
 <div class="scene-hint" id="sceneHint">Нажми на землю, чтобы персонаж пошёл туда</div>
 </div>
 
@@ -205,7 +211,6 @@ button:focus-visible{outline:2px solid #e8d6a9;outline-offset:3px}
 <div class="activity-card">
 <div class="activity-top"><div class="activity-icon" id="activityIcon">🌼</div><div><div class="activity-name" id="activityName">Сад деревни</div><small id="activityPlace">ДЕРЕВНЯ</small></div></div>
 <div class="activity-desc" id="activityDesc">У деревни всегда найдётся маленькое дело.</div>
-<button id="activityButton" onclick="doActivity()">НАЧАТЬ</button>
 </div>
 </div>
 <div class="panel">
@@ -880,7 +885,7 @@ shadow(ownPose.x,ownPose.y);
 if(hugging)drawHugCharacter(ownType(),ownPose.x,ownPose.y,c.phase,-1,hugElapsed);else drawCharacter(ownType(),ownPose.x,ownPose.y,c.phase);
 txt(member?.nickname||"ДИМКА",ownPose.x+2,ownPose.y-29,7,"#fff0d7");
 if(hugging)drawHugArms(ownPose,remotePose,hugElapsed);
-drawFlowerGift();drawActionMotion();
+drawFlowerGift();drawActionMotion();drawFishingScene();
 if(Date.now()<hugUntil){
  const elapsed=(Date.now()-hugStart)/1000, midX=otherMember&&remote.location===locationNow?(c.x+remote.x)/2:c.x+18;
  const midY=otherMember&&remote.location===locationNow?(c.y+remote.y)/2:c.y;
@@ -1056,6 +1061,20 @@ function drawFlowerGift(){
  ctx.globalAlpha=Math.min(1,p*5,(1-p)*4);rect(x+15,y+16,3,9,"#47764c");rect(x+10,y+10,6,5,"#e9a6bb");rect(x+17,y+8,6,6,"#f5c2d0");rect(x+14,y+5,5,5,"#ffe5a7");rect(x+13,y+20,10,2,"#d8b27b");for(let i=0;i<4;i++){const a=e*5+i*Math.PI/2;rect(x+16+Math.cos(a)*12,y+11+Math.sin(a)*9,2,2,"#fff0c6")}ctx.globalAlpha=1;
 }
 function startActionMotion(kind){actionMotion={kind,start:Date.now()};}
+function drawFishingScene(){
+ if(locationNow!=="lake"||fishingState==="idle")return;
+ const c=own(),t=performance.now()/1000;
+ const x=c.x+20,y=c.y+27,bx=clamp(c.x+104,35,325);
+ const by=clamp(c.y+16+(fishingState==="bite"?Math.abs(Math.sin(t*19))*11:Math.sin(t*3.1)*3),205,365);
+ ctx.lineCap="round";ctx.lineWidth=3;ctx.strokeStyle="#60452f";
+ ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+38,y-37);ctx.stroke();
+ ctx.lineWidth=1.5;ctx.strokeStyle="#e8dfc7";
+ ctx.beginPath();ctx.moveTo(x+38,y-37);ctx.quadraticCurveTo(bx-8,by-17,bx,by);ctx.stroke();
+ ctx.globalAlpha=.35+.2*Math.sin(t*4);ctx.strokeStyle="#d8eee0";ctx.lineWidth=1;
+ ctx.beginPath();ctx.ellipse(bx,by+7,9+(fishingState==="bite"?Math.abs(Math.sin(t*18))*10:Math.sin(t*2)*2),2.5,0,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1;
+ rect(bx-2,by-7,4,8,"#f1e8d1");rect(bx-3,by-3,6,4,fishingState==="bite"?"#e47b68":"#d96f64");rect(bx-2,by+1,4,4,"#f4eee0");
+ if(fishingState==="bite"){for(let i=0;i<3;i++){const a=t*8+i*2.1;rect(bx+Math.cos(a)*12,by-10+Math.sin(a)*7,3,3,"#fff0b4")}}
+}
 function drawActionMotion(){
  if(!actionMotion)return;const e=(Date.now()-actionMotion.start)/1000,p=Math.min(1,e/2.1);if(p>=1){actionMotion=null;return}
  const x=own().x+20,y=own().y+43,b=Math.sin(e*10),fade=Math.min(1,(1-p)*3);ctx.globalAlpha=fade;
@@ -1086,11 +1105,13 @@ function renderDailyLife(){
 function renderActivity(){
  const info=activityInfo[locationNow]||activityInfo.village;
  el("activityIcon").textContent=info.icon;el("activityName").textContent=info.name;el("activityPlace").textContent=info.place;el("activityDesc").textContent=info.desc;
- const b=el("activityButton");
- if(locationNow==="lake"&&fishingState==="waiting"){b.textContent="ЖДЁМ ПОКЛЁВКУ…";b.disabled=true}
- else if(locationNow==="lake"&&fishingState==="bite"){b.textContent="🎣 ПОДСЕЧЬ!";b.disabled=false}
- else if(locationNow==="forest"){b.textContent=["ИСКАТЬ ПЕРВУЮ ПОДСКАЗКУ","ПРОВЕРИТЬ СТАРЫЙ ПЕНЬ","ОТКРЫТЬ СУНДУК!"][treasureStep];b.disabled=false}
- else{b.textContent=info.button;b.disabled=false}
+ const b=el("activityButton),status=el("sceneActionStatus");
+ b.disabled=false;
+ if(locationNow==="lake"&&fishingState==="waiting"){b.textContent="ЖДЁМ ПОКЛЁВКУ…";b.disabled=true;status.textContent="Поплавок на воде. Следи за ним внимательно…"}
+ else if(locationNow==="lake"&&fishingState==="bite"){b.textContent="🎣 ПОДСЕЧЬ!";status.textContent="КЛЮЁТ! Поплавок ушёл под воду!"}
+ else if(locationNow==="lake"){b.textContent="🎣 ЗАКИНУТЬ УДОЧКУ";status.textContent="Забрось удочку и дождись поклёвки."}
+ else if(locationNow==="forest"){b.textContent=["🔎 ИСКАТЬ СЛЕДЫ","🌙 ПРОВЕРИТЬ ПЕНЬ","🗝️ ОТКРЫТЬ СУНДУК"][treasureStep];status.textContent=["В папоротнике могут быть следы…","На старом пне спрятана подсказка…","Кажется, сокровище совсем рядом!"][treasureStep]}
+ else{b.textContent=info.button;status.textContent=locationNow==="village"?"Клумбы ждут заботы 🌼":"Дома пахнет свежим чаем ☕"}
 }
 async function saveActivity(kind,reward,emoji){
  const data={kind,reward,emoji,by:member.nickname,location:locationNow,message:member.nickname+" "+reward.toLowerCase()+" "+emoji};
