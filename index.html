@@ -138,6 +138,8 @@ input:focus{outline:none;border-color:#c1c99b;box-shadow:0 0 0 3px #a9c69b22}
 button:focus-visible{outline:2px solid #e8d6a9;outline-offset:3px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
 
+/* Daily life and animated reunion */
+.quest-list{display:grid;gap:8px}.quest{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #53645a;border-radius:11px;background:linear-gradient(120deg,#263630,#202b2c);font-size:10px;line-height:1.5}.quest.done{border-color:#9bb58b;background:linear-gradient(120deg,#304535,#24332d)}.quest-mark{width:24px;height:24px;flex:0 0 24px;border-radius:8px;display:grid;place-items:center;background:#18231f;color:#e5d3a6}.quest.done .quest-mark{background:#a9c49a;color:#1c2a20}.quest-copy{flex:1}.quest-title{color:#f1e4c9;font-weight:900}.quest-note{color:#9eafa2;font-size:9px}.activity-card{padding:13px;border:1px solid #657363;border-radius:13px;background:radial-gradient(ellipse at 100% 0%,#61765a44,transparent 55%),linear-gradient(140deg,#2c3b35,#202a2d)}.activity-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}.activity-icon{font-size:25px}.activity-name{font-size:12px;color:#f1dfbf;font-weight:900}.activity-desc{font-size:10px;line-height:1.55;color:#b8c2b1;margin:7px 0 10px}.activity-card button{width:100%;background:linear-gradient(135deg,#a5b994,#66846e);color:#152019;border:0;font-weight:900}.collection-line{margin-top:9px;font-size:9px;color:#c5b99c;line-height:1.7}
 </style>
 </head>
 <body>
@@ -190,6 +192,19 @@ button:focus-visible{outline:2px solid #e8d6a9;outline-offset:3px}
 <div class="message" id="message">Добро пожаловать домой.</div>
 </div>
 
+<div class="panel">
+<div class="panel-title">✦ ЖИЗНЬ В ДЕРЕВНЕ · СЕГОДНЯ</div>
+<div class="quest-list" id="dailyQuests"></div>
+<div class="collection-line" id="collectionLine">Ваша общая коллекция только начинается. ♡</div>
+</div>
+<div class="panel">
+<div class="panel-title">✦ ЧЕМ ЗАНЯТЬСЯ ЗДЕСЬ</div>
+<div class="activity-card">
+<div class="activity-top"><div class="activity-icon" id="activityIcon">🌼</div><div><div class="activity-name" id="activityName">Сад деревни</div><small id="activityPlace">ДЕРЕВНЯ</small></div></div>
+<div class="activity-desc" id="activityDesc">У деревни всегда найдётся маленькое дело.</div>
+<button id="activityButton" onclick="doActivity()">НАЧАТЬ</button>
+</div>
+</div>
 <div class="panel">
 <div class="panel-title">✦ НАША ФОТОСТЕНА</div>
 <div class="wall-label">♡ OUR LITTLE MEMORIES ♡</div>
@@ -262,7 +277,14 @@ const chars={
 bear:{x:125,y:300,tx:125,ty:300,phase:0},
 rabbit:{x:220,y:300,tx:220,ty:300,phase:0}
 };
-let hugPair=false;
+let hugPair=false,hugFrom=null;
+let fishingState="idle",fishingTimer=null,fishingDeadline=0;
+const activityInfo={
+village:{icon:"🌼",name:"Сад у колодца",place:"ДЕРЕВНЯ",desc:"Полейте клумбы и соберите семена для общего сада.",button:"ПОЛИТЬ И СОБРАТЬ СЕМЕНА",reward:"Семена для сада",emoji:"🌱"},
+home:{icon:"☕",name:"Домашнее чаепитие",place:"НАШ ДОМИК",desc:"Заварите две чашки чая. В журнале останется ещё один тёплый вечер.",button:"ЗАВАРИТЬ ЧАЙ",reward:"Чашка уюта",emoji:"🍵"},
+forest:{icon:"🫐",name:"Лесная поляна",place:"ТИХИЙ ЛЕС",desc:"Отыщите спелые ягоды среди папоротников и грибов.",button:"СОБРАТЬ ЯГОДЫ",reward:"Горсть ягод",emoji:"🫐"},
+lake:{icon:"🎣",name:"Рыбалка на озере",place:"ЛУННОЕ ОЗЕРО",desc:"Закиньте удочку. Когда поплавок дрогнет, нажмите «Подсечь!» до того, как рыбка уплывёт.",button:"ЗАКИНУТЬ УДОЧКУ",reward:"Улов дня",emoji:"🐟"}
+};
 
 function el(id){return document.getElementById(id)}
 function say(t){el("message").textContent=t}
@@ -789,17 +811,26 @@ let c=own(),other=otherType();
 function shadow(x,y,w=42){
  ctx.globalAlpha=.24;ctx.fillStyle="#101b18";ctx.beginPath();ctx.ellipse(x+22,y+72,w/2,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
 }
-if(otherMember&&remote.location===locationNow){
- shadow(remote.x,remote.y);
- drawCharacter(other,remote.x,remote.y,performance.now()/180);
- // Small illuminated name tag
- rect(remote.x-5,remote.y-38,53,13,"#17241fd9");
- txt(otherMember.nickname||"ЛИКУСЯ",remote.x-2,remote.y-29,7,"#fff0d7");
+let ownPose={x:c.x,y:c.y},remotePose={x:remote.x,y:remote.y};
+const hugging=Date.now()<hugUntil&&hugPair&&otherMember&&remote.location===locationNow&&hugFrom;
+if(hugging){
+ const elapsed=(Date.now()-hugStart)/1000,duration=(hugUntil-hugStart)/1000;
+ const approach=Math.min(1,elapsed/.75),release=Math.max(0,Math.min(1,(duration-elapsed)/.65));
+ const ease=approach*approach*(3-2*approach)*release,cx=(hugFrom.own.x+hugFrom.remote.x)/2,cy=(hugFrom.own.y+hugFrom.remote.y)/2;
+ ownPose={x:hugFrom.own.x+(cx-24-hugFrom.own.x)*ease,y:hugFrom.own.y+(cy-hugFrom.own.y)*ease};
+ remotePose={x:hugFrom.remote.x+(cx+9-hugFrom.remote.x)*ease,y:hugFrom.remote.y+(cy-hugFrom.remote.y)*ease};
 }
-shadow(c.x,c.y);
-drawCharacter(ownType(),c.x,c.y,c.phase);
-rect(c.x-5,c.y-38,53,13,"#17241fd9");
-txt(member?.nickname||"ДИМКА",c.x-2,c.y-29,7,"#fff0d7");
+if(otherMember&&remote.location===locationNow){
+ shadow(remotePose.x,remotePose.y);
+ drawCharacter(other,remotePose.x,remotePose.y,performance.now()/180+(hugging?Math.sin(performance.now()/90)*.18:0));
+ rect(remotePose.x-5,remotePose.y-38,53,13,"#17241fd9");
+ txt(otherMember.nickname||"ЛИКУСЯ",remotePose.x-2,remotePose.y-29,7,"#fff0d7");
+}
+shadow(ownPose.x,ownPose.y);
+drawCharacter(ownType(),ownPose.x,ownPose.y,c.phase+(hugging?Math.sin(performance.now()/90)*.18:0));
+rect(ownPose.x-5,ownPose.y-38,53,13,"#17241fd9");
+txt(member?.nickname||"ДИМКА",ownPose.x-2,ownPose.y-29,7,"#fff0d7");
+if(hugging&&Date.now()-hugStart>550){rect((ownPose.x+remotePose.x)/2-8,ownPose.y+28,28,5,"#d99b83");rect((ownPose.x+remotePose.x)/2-5,ownPose.y+25,6,7,"#f0c1a6")}
 if(Date.now()<hugUntil){
  const elapsed=(Date.now()-hugStart)/1000, midX=otherMember&&remote.location===locationNow?(c.x+remote.x)/2:c.x+18;
  const midY=otherMember&&remote.location===locationNow?(c.y+remote.y)/2:c.y;
@@ -847,11 +878,6 @@ if(c){
 let dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);
 if(d>1.2){c.x+=dx/d*1.6;c.y+=dy/d*1.6;c.phase+=.23}
 else{c.x=c.tx;c.y=c.ty;c.phase*=.85}
-if(Date.now()<hugUntil&&hugPair){
-let targetX=remote.x-43;
-c.x+=(targetX-c.x)*.055;
-c.y+=(remote.y-c.y)*.055;
-}
 }
 drawWorld();
 animationFrame=requestAnimationFrame(tick);
@@ -878,6 +904,7 @@ if(error)say("Ошибка движения: "+error.message);
 async function changeLocation(loc){
 if(!names[loc]||!member)return;
 locationNow=loc;
+renderActivity();
 document.querySelectorAll(".location-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.location===loc));
 let starts={village:[125,300],home:[160,320],forest:[130,300],lake:[145,300]};
 let c=own();c.x=c.tx=starts[loc][0];c.y=c.ty=starts[loc][1];
@@ -921,7 +948,7 @@ el("worldName").textContent=world.name;
 el("memberInfo").textContent=member.nickname+" · "+member.character_type;
 let start=new Date(world.relationship_start+"T00:00:00"),today=new Date();today.setHours(0,0,0,0);
 el("days").textContent=Math.max(0,Math.floor((today-start)/86400000));
-locationNow="village";
+locationNow="village";fishingState="idle";hugPair=false;hugFrom=null;
 let c=own();c.x=c.tx=member.character_type==="rabbit"?220:125;c.y=c.ty=300;
 drawWorld();startAnimation();
 await refreshWorld();
@@ -939,8 +966,7 @@ if(type==="camp"){
 if(type==="hug"){
  if(!otherMember){say("Второй персонаж ещё не подключился.");return}
  if(remote.location!==locationNow){say("Сначала встретьтесь в одной локации. ♡");return}
- hugStart=Date.now();hugUntil=hugStart+5000;hugPair=true;
- c.tx=clamp(remote.x-43,30,300);c.ty=remote.y;
+ startHug();
 }
 let message=messages[type]||"";
 if(type==="flower"){
@@ -972,6 +998,51 @@ let {error}=await db.from("world_events").insert({world_id:world.id,member_id:me
 if(error){say("Не удалось сохранить: "+error.message);return}
 say(message);await refreshWorld();
 }
+function startHug(){
+ const c=own();hugFrom={own:{x:c.x,y:c.y},remote:{x:remote.x,y:remote.y}};
+ hugStart=Date.now();hugUntil=hugStart+4200;hugPair=true;
+}
+function renderDailyLife(){
+ const box=el("dailyQuests");if(!box)return;
+ const now=new Date(),today=now.toDateString(),todays=eventsCache.filter(e=>new Date(e.created_at).toDateString()===today);
+ const moves=new Set(todays.filter(e=>e.event_type==="move").map(e=>e.event_data?.location).filter(Boolean));
+ const hugged=todays.some(e=>e.event_type==="hug"),didActivity=todays.some(e=>e.event_type==="activity");
+ const quests=[
+  {done:moves.size>=2,icon:"🧭",title:"Исследователи",note:"Побывайте сегодня в двух разных местах."},
+  {done:hugged,icon:"💗",title:"Тёплые объятия",note:"Обнимитесь хотя бы один раз."},
+  {done:didActivity,icon:"✨",title:"Маленькое дело",note:"Выполните занятие в любой локации."}
+ ];
+ box.innerHTML="";quests.forEach(q=>{const row=document.createElement("div");row.className="quest"+(q.done?" done":"");const mark=document.createElement("div");mark.className="quest-mark";mark.textContent=q.done?"✓":q.icon;const copy=document.createElement("div");copy.className="quest-copy";const title=document.createElement("div");title.className="quest-title";title.textContent=q.title;const note=document.createElement("div");note.className="quest-note";note.textContent=q.done?"Выполнено сегодня ♡":q.note;copy.append(title,note);row.append(mark,copy);box.appendChild(row)});
+ const counts={};eventsCache.filter(e=>e.event_type==="activity").forEach(e=>{const k=e.event_data?.kind||"other";counts[k]=(counts[k]||0)+1});
+ el("collectionLine").textContent="Общая коллекция: "+(counts.seeds||0)+" 🌱 семян · "+(counts.tea||0)+" 🍵 чаепитий · "+(counts.berries||0)+" 🫐 горстей ягод · "+(counts.fish||0)+" 🐟 уловов";
+}
+function renderActivity(){
+ const info=activityInfo[locationNow]||activityInfo.village;
+ el("activityIcon").textContent=info.icon;el("activityName").textContent=info.name;el("activityPlace").textContent=info.place;el("activityDesc").textContent=info.desc;
+ const b=el("activityButton");
+ if(locationNow==="lake"&&fishingState==="waiting"){b.textContent="ЖДЁМ ПОКЛЁВКУ…";b.disabled=true}
+ else if(locationNow==="lake"&&fishingState==="bite"){b.textContent="🎣 ПОДСЕЧЬ!";b.disabled=false}
+ else{b.textContent=info.button;b.disabled=false}
+}
+async function saveActivity(kind,reward,emoji){
+ const data={kind,reward,emoji,by:member.nickname,location:locationNow,message:member.nickname+" "+reward.toLowerCase()+" "+emoji};
+ const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"activity",event_data:data});
+ if(error){say("Не удалось сохранить находку: "+error.message);return}
+ say("Получено: "+reward+" "+emoji+" Это останется в вашей общей истории. ♡");await refreshWorld();
+}
+async function doActivity(){
+ if(!member||!world)return;
+ if(locationNow==="lake"){
+  if(fishingState==="idle"){
+   fishingState="waiting";renderActivity();say("Поплавок качается на воде… следи внимательно!");
+   fishingTimer=setTimeout(()=>{fishingState="bite";fishingDeadline=Date.now()+1250;renderActivity();say("КЛЮЁТ! Быстрее нажми «Подсечь!» 🎣");fishingTimer=setTimeout(()=>{if(fishingState==="bite"){fishingState="idle";renderActivity();say("Рыбка сорвалась. Попробуем ещё раз!");}},1250)},1400);return;
+  }
+  if(fishingState==="bite"&&Date.now()<=fishingDeadline){clearTimeout(fishingTimer);fishingState="idle";renderActivity();await saveActivity("fish","Поймали рыбку","🐟");return}
+  return;
+ }
+ const info=activityInfo[locationNow],kind={village:"seeds",home:"tea",forest:"berries"}[locationNow];
+ await saveActivity(kind,info.reward,info.emoji);
+}
 function openLetter(letter){
  el("letterBody").textContent=letter?.message||"";
  el("letterMeta").textContent=(letter?.by||"ТВОЙ ЧЕЛОВЕК").toUpperCase()+" · "+new Date(letter?.created_at||Date.now()).toLocaleDateString("ru-RU");
@@ -992,6 +1063,7 @@ try{
 let {data:events,error:eventError}=await db.from("world_events").select("*").eq("world_id",world.id).order("created_at",{ascending:false}).limit(100);
 if(!eventError){
 eventsCache=events||[];
+renderDailyLife();renderActivity();
 let latestMove=eventsCache.find(e=>e.event_type==="move"&&e.member_id!==member.id);
 if(latestMove?.event_data){
 let d=latestMove.event_data;
@@ -999,8 +1071,8 @@ remote={x:Number(d.x)||220,y:Number(d.y)||300,location:d.location||"village"};
 }
 let newHug=eventsCache.find(e=>e.event_type==="hug"&&e.member_id!==member.id);
 if(newHug&&newHug.id!==lastHugId&&newHug.event_data?.location===locationNow){
-lastHugId=newHug.id;hugStart=Date.now();hugUntil=hugStart+5000;hugPair=false;
-say((newHug.event_data.by||"Ваш человек")+" хочет обняться. ♡");
+lastHugId=newHug.id;startHug();
+say((newHug.event_data.by||"Ваш человек")+" обнимает тебя. ♡");
 }
 let container=el("events");container.innerHTML="";
 let visible=eventsCache.filter(e=>{
@@ -1017,6 +1089,8 @@ if(e.event_type==="letter"){
  div.onclick=()=>openLetter({...e.event_data,created_at:e.created_at});
 }else if(e.event_type==="flower"){
  div.textContent="🌷 "+(e.event_data?.by||"Кто-то")+" подарил(а) цветок";
+}else if(e.event_type==="activity"){
+ div.textContent=(e.event_data?.emoji||"✨")+" "+(e.event_data?.by||"Кто-то")+" "+(e.event_data?.reward||"нашёл что-то интересное");
 }else div.textContent=(e.event_data?.by||"Кто-то")+": "+(e.event_data?.message||e.event_type);
 container.appendChild(div);
 });
