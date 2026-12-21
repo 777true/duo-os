@@ -700,6 +700,8 @@ function drawHugArms(a,b,elapsed){
 }
 function drawCharacter(type,x,y,phase){
 if(type==="rabbit")rabbit(x,y,phase);else bear(x,y,phase);
+const blink=Math.sin(performance.now()/2100+(type==="rabbit"?1.1:0))>.995;
+if(blink){const eyeY=type==="rabbit"?y+19:y+21,fur=type==="rabbit"?"#d8cfc0":"#ad8463";rect(x+10,eyeY,7,2,fur);rect(x+29,eyeY,7,2,fur)}
 }
 function drawAtmosphere(){
 const t=performance.now()/1000;
@@ -960,6 +962,7 @@ function tick(now=performance.now()){
  drawWorld();animationFrame=requestAnimationFrame(tick);
 }
 function startAnimation(){if(animationFrame)cancelAnimationFrame(animationFrame);lastFrameTime=0;tick()}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){if(animationFrame)cancelAnimationFrame(animationFrame);animationFrame=null;lastFrameTime=0}else if(member&&!animationFrame)startAnimation()});
 function drawFootstepPuffs(){
  const now=performance.now();footstepPuffs=footstepPuffs.filter(p=>now-p.start<520);
  for(const p of footstepPuffs){const age=(now-p.start)/520;ctx.globalAlpha=(1-age)*.34;rect(p.x-5-age*5,p.y+age*3,4,2,"#e8dfc4");rect(p.x+3+age*4,p.y-1+age*4,3,2,"#d8d0b6")}
@@ -971,7 +974,7 @@ function drawRewardPop(){
  const fade=Math.min(1,elapsed*5,(life-elapsed)*2),rise=elapsed*23,x=own().x+22,y=own().y-12-rise;
  ctx.save();ctx.globalAlpha=fade;
  const glow=ctx.createRadialGradient(x,y,1,x,y,32);glow.addColorStop(0,"#fff0c655");glow.addColorStop(1,"#fff0c600");ctx.fillStyle=glow;ctx.fillRect(x-34,y-35,68,58);
- txt(rewardPop.emoji,x-7,y,17,"#fff1c8");txt(rewardPop.label,x-ctx.measureText(rewardPop.label).width/2,y+18,7,"#fff0d3");
+ txt(rewardPop.emoji,x-7,y,17,"#fff1c8");ctx.font="7px monospace";const labelWidth=ctx.measureText(rewardPop.label).width;txt(rewardPop.label,x-labelWidth/2,y+18,7,"#fff0d3");
  for(let i=0;i<7;i++){const a=elapsed*4+i*Math.PI*2/7,r=15+elapsed*10;rect(x+Math.cos(a)*r,y-8+Math.sin(a)*r,2,2,i%2?"#ffe7a4":"#fff7d9")}
  ctx.restore();
 }
@@ -1120,6 +1123,7 @@ function drawActionMotion(){
  else if(actionMotion.kind==="home"){const lift=Math.max(0,b)*5;rect(x+2,y-7-lift,12,9,"#b77c56");rect(x+4,y-5-lift,8,5,"#e5c28a");rect(x+7,y-13-lift,2,5,"#f4e3c2")}
  else if(actionMotion.kind==="forest"){const sw=Math.sin(e*9)*5;rect(x+4+sw,y+2,13,3,"#8a6847");rect(x+9+sw,y-5,4,9,"#6b8c55");rect(x+2+sw,y-7,7,3,"#9ab875")}
  else if(actionMotion.kind==="lake"){const cast=Math.sin(e*7)*7;rect(x+2,y-9,2,18,"#8b6849");rect(x+4,y-9,17+cast,2,"#c6a477");rect(x+19+cast,y-8,2,12,"#e8e4c9")}
+ for(let i=0;i<7;i++){const a=e*3.2+i*Math.PI*2/7,r=10+Math.sin(e*5+i)*4;rect(x+10+Math.cos(a)*r,y-2+Math.sin(a)*r,2,2,actionMotion.kind==="lake"?"#d9f6f1":actionMotion.kind==="forest"?"#d7e7a6":actionMotion.kind==="home"?"#ffe1a0":"#d6edb1")}
  ctx.globalAlpha=1;
 }
 function startHug(){
