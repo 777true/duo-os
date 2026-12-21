@@ -1105,7 +1105,7 @@ function renderDailyLife(){
 function renderActivity(){
  const info=activityInfo[locationNow]||activityInfo.village;
  el("activityIcon").textContent=info.icon;el("activityName").textContent=info.name;el("activityPlace").textContent=info.place;el("activityDesc").textContent=info.desc;
- const b=el("activityButton),status=el("sceneActionStatus");
+ const b=el("activityButton"),status=el("sceneActionStatus");
  b.disabled=false;
  if(locationNow==="lake"&&fishingState==="waiting"){b.textContent="ЖДЁМ ПОКЛЁВКУ…";b.disabled=true;status.textContent="Поплавок на воде. Следи за ним внимательно…"}
  else if(locationNow==="lake"&&fishingState==="bite"){b.textContent="🎣 ПОДСЕЧЬ!";status.textContent="КЛЮЁТ! Поплавок ушёл под воду!"}
