@@ -661,6 +661,12 @@ function drawLocationObjects(){
   // Mushrooms, stones, a mossy stump and tiny glowing fungi.
   for(let i=0;i<4;i++){let x=54+i*83,y=365+(i%2)*9;rect(x,y+5,4,9,"#e5d7bd");rect(x-4,y+1,12,5,i%2?"#b76f69":"#c89b68");rect(x-1,y+2,3,2,"#f4dfb9");rect(x+7,y+10,7,3,"#8b9870")}
   rect(280,330,31,12,"#624a39");rect(284,321,23,12,"#876449");rect(287,324,15,4,"#b48b60");
+   if(treasureStep>=1){for(let i=0;i<3;i++){const fx=264+i*7,fy=344-i*5;rect(fx,fy,4,3,"#d7c6a0");rect(fx+1,fy-1,2,2,"#f0e2c4")}}
+   if(treasureStep>=2){
+    const pulse=.35+.2*Math.sin(t*4),g=ctx.createRadialGradient(296,318,1,296,318,30);g.addColorStop(0,"#f7d98b88");g.addColorStop(1,"#f7d98b00");ctx.fillStyle=g;ctx.fillRect(264,286,64,62);
+    rect(284,314,23,15,"#5d4030");rect(286,316,19,10,"#a87943");rect(284,310,23,7,"#795136");rect(287,311,17,5,"#c18c4f");rect(294,317,5,6,"#e8c66d");rect(295,319,3,3,"#fff0ad");
+    ctx.globalAlpha=pulse;rect(294,306,5,2,"#fff0bd");ctx.globalAlpha=1;
+   }
   for(let i=0;i<5;i++){let x=14+i*71;ctx.globalAlpha=.5+.3*Math.sin(t*2+i);rect(x,235+(i%2)*27,3,3,"#e9d99b");ctx.globalAlpha=1}
   // Layered stepping stones lead into the deeper woods.
   for(let i=0;i<7;i++){let x=150+(i%2)*16,y=390-i*21;rect(x,y,12,5,"#78816a");rect(x+2,y,7,2,"#a0a184")}
