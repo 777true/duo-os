@@ -277,23 +277,50 @@ rect(211,170,4,28,"#f1dfbd");rect(200,182,28,4,"#f1dfbd");
 rect(149,211,4,4,"#e7c783");
 }
 function bear(x,y,p=0){
-let b=Math.sin(p)*2;
-rect(x+5,y,11,11,"#8f694e");rect(x+29,y,11,11,"#8f694e");
-rect(x+2,y+8,42,36,"#ad8463");rect(x+8,y+16,30,25,"#c69c76");
-rect(x+12,y+21,4,4,"#352b29");rect(x+29,y+21,4,4,"#352b29");
-rect(x+19,y+31,9,5,"#49332e");
-rect(x+8,y+44,31,24,"#9a7054");
-rect(x+10,y+65+b,11,10,"#6e5043");rect(x+28,y+65-b,11,10,"#6e5043");
+ const b=Math.sin(p)*1.6, sway=Math.sin(p*.5)*.8;
+ // Rounded ears with inset fur and a soft silhouette.
+ rect(x+4,y-1,13,14,"#76523f");rect(x+6,y+1,9,10,"#b88768");rect(x+8,y+3,5,6,"#d6a184");
+ rect(x+29,y-1,13,14,"#76523f");rect(x+31,y+1,9,10,"#b88768");rect(x+33,y+3,5,6,"#d6a184");
+ // Head, shaded edges and warm forehead highlights.
+ rect(x+1,y+8,44,37,"#76523f");rect(x+3,y+7,40,36,"#ad8463");
+ rect(x+7,y+11,32,28,"#c69c76");rect(x+10,y+9,23,4,"#d9b18b");
+ rect(x+5,y+20,3,14,"#966d53");rect(x+39,y+20,3,14,"#966d53");
+ // Soft muzzle, nose, expressive eyes and cheek pixels.
+ rect(x+10,y+23,26,15,"#e1bd98");rect(x+15,y+29,16,8,"#f0d4b0");
+ rect(x+11,y+20,5,5,"#352b29");rect(x+30,y+20,5,5,"#352b29");
+ rect(x+12,y+21,2,2,"#fff0d6");rect(x+31,y+21,2,2,"#fff0d6");
+ rect(x+20,y+29,8,5,"#49332e");rect(x+22,y+34,4,2,"#765044");
+ rect(x+7,y+30,4,3,"#d58f83");rect(x+36,y+30,4,3,"#d58f83");
+ // Body, belly patch, tiny arms and feet with alternating walk bob.
+ rect(x+7,y+44,34,25,"#76523f");rect(x+9,y+45,30,22,"#9a7054");
+ rect(x+13,y+48,22,15,"#c49a78");rect(x+16,y+49,15,2,"#d9b18b");
+ rect(x+4+sway,y+49,7,15,"#ad8463");rect(x+37-sway,y+49,7,15,"#ad8463");
+ rect(x+9,y+65+b,13,11,"#604638");rect(x+27,y+65-b,13,11,"#604638");
+ rect(x+11,y+66+b,8,3,"#b88768");rect(x+29,y+66-b,8,3,"#b88768");
 }
 function rabbit(x,y,p=0){
-let b=Math.sin(p)*2;
-rect(x+7,y-18,10,26,"#e8dfce");rect(x+26,y-18,10,26,"#e8dfce");
-rect(x+10,y-12,4,15,"#dca6a8");rect(x+29,y-12,4,15,"#dca6a8");
-rect(x+3,y+5,39,35,"#eee5d3");rect(x+10,y+17,26,18,"#f6eadb");
-rect(x+12,y+18,4,4,"#443b38");rect(x+30,y+18,4,4,"#443b38");
-rect(x+20,y+28,5,4,"#d18d96");
-rect(x+7,y+40,33,26,"#e8dfce");
-rect(x+10,y+64+b,10,10,"#d8cbb8");rect(x+28,y+64-b,10,10,"#d8cbb8");
+ const b=Math.sin(p)*1.6, sway=Math.sin(p*.5)*.7;
+ // Long ears with warm inner fur and tiny edge highlights.
+ rect(x+6,y-21,12,30,"#b9ad9c");rect(x+8,y-20,9,27,"#f2eadc");rect(x+11,y-17,4,20,"#dca6a8");
+ rect(x+26,y-21,12,30,"#b9ad9c");rect(x+28,y-20,9,27,"#f2eadc");rect(x+31,y-17,4,20,"#dca6a8");
+ rect(x+10,y-18,2,7,"#f9f2e7");rect(x+30,y-18,2,7,"#f9f2e7");
+ // Head with layered cream fur, shadow at the sides and forehead shine.
+ rect(x+2,y+5,42,37,"#b9ad9c");rect(x+4,y+6,38,33,"#eee5d3");
+ rect(x+8,y+10,29,25,"#f6eadb");rect(x+12,y+7,20,3,"#fff8ed");
+ rect(x+4,y+20,3,12,"#d3c7b7");rect(x+40,y+20,3,12,"#d3c7b7");
+ // Face, eyes, muzzle, blush and delicate whiskers.
+ rect(x+11,y+18,5,5,"#443b38");rect(x+30,y+18,5,5,"#443b38");
+ rect(x+12,y+19,2,2,"#fff8e9");rect(x+31,y+19,2,2,"#fff8e9");
+ rect(x+15,y+27,10,8,"#fff7e9");rect(x+24,y+27,10,8,"#fff7e9");
+ rect(x+21,y+27,5,4,"#d18d96");rect(x+23,y+31,2,3,"#a86d72");
+ rect(x+7,y+29,5,3,"#e9b0b0");rect(x+35,y+29,5,3,"#e9b0b0");
+ rect(x+8,y+34,6,1,"#bfae9f");rect(x+33,y+34,6,1,"#bfae9f");
+ // Plush body and paws.
+ rect(x+6,y+40,36,28,"#b9ad9c");rect(x+8,y+41,32,24,"#e8dfce");
+ rect(x+12,y+45,23,16,"#f6eadb");rect(x+15,y+46,17,2,"#fff8ed");
+ rect(x+3+sway,y+48,7,14,"#eee5d3");rect(x+38-sway,y+48,7,14,"#eee5d3");
+ rect(x+9,y+64+b,12,11,"#c8bba9");rect(x+27,y+64-b,12,11,"#c8bba9");
+ rect(x+11,y+65+b,7,3,"#f6eadb");rect(x+29,y+65-b,7,3,"#f6eadb");
 }
 function drawGround(){
 const p={
@@ -584,10 +611,32 @@ drawCharacter(ownType(),c.x,c.y,c.phase);
 rect(c.x-5,c.y-38,53,13,"#17241fd9");
 txt(member?.nickname||"ДИМКА",c.x-2,c.y-29,7,"#fff0d7");
 if(Date.now()<hugUntil){
- let t=(Date.now()-hugStart)/110;
- let hx=c.x+16,hy=c.y-49-Math.abs(Math.sin(t))*8;
- txt("♡",hx,hy,19,"#fff0d0");txt("♥",hx-12,hy-13,12,"#f2a6b0");
- if(otherMember&&remote.location===locationNow)txt("♡",remote.x+12,remote.y-49-Math.abs(Math.sin(t))*8,19,"#fff0d0");
+ const elapsed=(Date.now()-hugStart)/1000, midX=otherMember&&remote.location===locationNow?(c.x+remote.x)/2:c.x+18;
+ const midY=otherMember&&remote.location===locationNow?(c.y+remote.y)/2:c.y;
+ // A shower of layered pink pixel hearts, rising in staggered waves.
+ for(let i=0;i<26;i++){
+  const phase=(elapsed*1.05+i*.137)%1, spread=((i*37)%29)-14;
+  const size=3+(i%4), rise=phase*58, drift=Math.sin(elapsed*2.7+i*1.9)*5;
+  const hx=midX+spread+drift,hy=midY-34-rise+Math.cos(elapsed*2+i)*3;
+  const fade=Math.min(1,phase*5,(1-phase)*4);
+  ctx.globalAlpha=Math.max(.12,fade);
+  const pink=["#ff8fb8","#ffb1cc","#f46f9f","#ffd0df"][i%4];
+  // Chunky heart silhouette with a pale highlight and deeper lower edge.
+  rect(hx-size,hy-size*.35,size, size,pink);rect(hx+1,hy-size*.35,size,size,pink);
+  rect(hx-size+1,hy+size*.35,size*2-1,size,pink);
+  rect(hx-size+2,hy+size*1.35,size*2-3,size,pink);
+  rect(hx-size+1,hy+size*2.35,size*2-1,size,pink);
+  rect(hx-size+2,hy-size*.35,Math.max(1,size-2),Math.max(1,size*.45),"#ffe2ec");
+  ctx.globalAlpha=1;
+ }
+ // A few larger glossy hearts punctuate the shower.
+ for(let i=0;i<5;i++){
+  const phase=(elapsed*.72+i*.21)%1, hx=midX+Math.sin(elapsed*2+i*1.7)*25+(i-2)*9;
+  const hy=midY-45-phase*65;
+  ctx.globalAlpha=Math.max(.15,Math.min(1,phase*4,(1-phase)*3));
+  txt("♥",hx,hy,12+i%2*4, i%2?"#ff8db8":"#ffb4cf");
+  ctx.globalAlpha=1;
+ }
 }
  // Scene title plaque
  rect(9,8,105,18,"#182722bb");rect(9,8,2,18,"#e2c99a");
