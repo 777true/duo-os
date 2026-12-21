@@ -1,0 +1,241 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#171a20">
+<title>DUO//OS</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#171a20;color:#eee;
+ font-family:monospace;min-height:100vh;
+ display:flex;justify-content:center;
+}
+.app{width:100%;max-width:520px;padding:18px}
+header{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:bold;letter-spacing:2px}
+.status{font-size:10px;color:#8fbd9a}
+.counter{
+ margin-top:20px;padding:15px;
+ background:#222832;border:1px solid #3b4651;
+ border-radius:12px;display:flex;
+ justify-content:space-between;align-items:center
+}
+.counter small{color:#9ba7b5}
+.days{font-size:28px;color:#d9c99c}
+.scene{
+ margin-top:16px;background:#a9c5ad;
+ border:5px solid #343d43;border-radius:12px;
+ overflow:hidden;position:relative
+}
+canvas{display:block;width:100%;image-rendering:pixelated}
+.panel{
+ margin-top:16px;padding:15px;
+ background:#222832;border:1px solid #3b4651;
+ border-radius:12px
+}
+.panel-title{font-size:12px;color:#aab5c1;margin-bottom:12px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button{
+ background:#303b46;color:#f0eee4;
+ border:1px solid #52606c;border-radius:8px;
+ padding:13px 8px;font-family:monospace;
+ font-size:12px;cursor:pointer
+}
+button:active{transform:scale(.97);background:#485968}
+.message{
+ margin-top:12px;padding:13px;
+ background:#1b222a;border-radius:8px;
+ color:#d5cba9;font-size:12px;line-height:1.6;
+ min-height:44px
+}
+.footer{text-align:center;color:#687582;font-size:10px;margin:18px}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="logo">DUO//OS</div>
+ <div class="status">● OUR WORLD</div>
+</header>
+
+<div class="counter">
+ <div>
+  <small>НАШ МАЛЕНЬКИЙ МИР</small>
+  <div style="margin-top:7px">Вместе с 27.05.2026</div>
+ </div>
+ <div class="days"><span id="days">0</span><small> дней</small></div>
+</div>
+
+<div class="scene">
+ <canvas id="world" width="360" height="420"></canvas>
+</div>
+
+<div class="panel">
+ <div class="panel-title">✦ ВЗАИМОДЕЙСТВИЯ</div>
+ <div class="actions">
+  <button onclick="act('hug')">♡ Обняться</button>
+  <button onclick="act('flower')">✿ Подарить цветок</button>
+  <button onclick="act('camp')">☾ К костру</button>
+  <button onclick="act('letter')">✉ Оставить письмо</button>
+ </div>
+ <div class="message" id="message">
+ Добро пожаловать домой. Здесь начинается ваша история.
+ </div>
+</div>
+<div class="footer">DUO//OS · TWO SOULS · ONE WORLD</div>
+</div>
+
+<script>
+const start = new Date(2026,4,27);
+const today = new Date();
+today.setHours(0,0,0,0);
+document.getElementById("days").textContent =
+ Math.max(1,Math.floor((today-start)/86400000)+1);
+
+const c=document.getElementById("world");
+const ctx=c.getContext("2d");
+ctx.imageSmoothingEnabled=false;
+
+function rect(x,y,w,h,color){
+ ctx.fillStyle=color;ctx.fillRect(x,y,w,h);
+}
+function text(t,x,y,size,color){
+ ctx.fillStyle=color;ctx.font=size+"px monospace";
+ ctx.fillText(t,x,y);
+}
+
+function draw(){
+ // Небо
+ rect(0,0,360,420,"#a9c5ad");
+ rect(0,0,360,150,"#a9c5ad");
+
+ // Облака
+ rect(35,42,42,9,"#dce8cf");
+ rect(47,32,25,10,"#dce8cf");
+ rect(235,66,55,9,"#dce8cf");
+ rect(250,56,25,10,"#dce8cf");
+
+ // Солнце
+ rect(285,27,30,30,"#f1d89b");
+
+ // Дальние деревья
+ for(let x of [10,82,290,330]){
+  rect(x,140,12,65,"#775e49");
+  rect(x-12,112,38,38,"#587c61");
+  rect(x-5,95,24,28,"#729875");
+ }
+
+ // Земля
+ rect(0,205,360,215,"#789b71");
+ rect(0,260,360,160,"#86a77a");
+
+ // Тропинка
+ rect(145,205,75,215,"#c5ad83");
+ rect(155,205,55,215,"#d5bd91");
+
+ // Дом
+ rect(100,125,155,105,"#d7c6a0");
+ rect(88,115,180,25,"#785c53");
+ rect(110,140,135,90,"#ead8b4");
+ rect(125,155,35,38,"#8ba6a2");
+ rect(195,155,35,38,"#8ba6a2");
+ rect(166,180,30,50,"#87644e");
+ rect(176,197,5,5,"#e8d39b");
+
+ // Крыша
+ rect(105,100,145,15,"#785c53");
+ rect(125,80,105,20,"#785c53");
+ rect(145,62,65,18,"#785c53");
+ rect(165,48,25,14,"#785c53");
+
+ // Дымоход
+ rect(215,58,18,35,"#a87968");
+
+ // Окна
+ rect(130,160,25,27,"#b6d2c1");
+ rect(200,160,25,27,"#b6d2c1");
+ rect(141,160,3,27,"#f2dfb6");
+ rect(130,172,25,3,"#f2dfb6");
+ rect(211,160,3,27,"#f2dfb6");
+ rect(200,172,25,3,"#f2dfb6");
+
+ // Деревья и кусты
+ rect(30,230,9,38,"#785c49");
+ rect(17,215,35,25,"#527c5d");
+ rect(285,225,10,42,"#785c49");
+ rect(270,207,40,30,"#527c5d");
+
+ // Цветы
+ for(let x of [65,85,265,315]){
+  rect(x,300,4,8,"#e9d8a5");
+  rect(x-3,296,10,5,"#d68c91");
+ }
+
+ // Костёр
+ rect(280,345,28,8,"#745b4b");
+ rect(288,330,10,17,"#d78d52");
+ rect(291,319,7,18,"#f1d28d");
+ rect(280,350,28,5,"#604a40");
+
+ // Медведь
+ drawBear(145,300);
+
+ // Кролик
+ drawRabbit(215,300);
+
+ // Надписи
+ text("OUR LITTLE VILLAGE",12,400,9,"#f4eed7");
+}
+
+function drawBear(x,y){
+ // Уши
+ rect(x+5,y,10,10,"#9a7054");
+ rect(x+29,y,10,10,"#9a7054");
+ rect(x+3,y+8,40,35,"#ad8463");
+ rect(x+8,y+16,30,25,"#c69c76");
+ // Глаза
+ rect(x+12,y+20,4,4,"#352b29");
+ rect(x+29,y+20,4,4,"#352b29");
+ rect(x+19,y+30,9,5,"#49332e");
+ // Тело
+ rect(x+8,y+43,31,24,"#9a7054");
+ rect(x+11,y+65,10,9,"#6e5043");
+ rect(x+28,y+65,10,9,"#6e5043");
+}
+
+function drawRabbit(x,y){
+ // Уши
+ rect(x+7,y-17,9,25,"#e8dfce");
+ rect(x+25,y-17,9,25,"#e8dfce");
+ rect(x+10,y-12,4,15,"#dca6a8");
+ rect(x+28,y-12,4,15,"#dca6a8");
+ // Голова
+ rect(x+3,y+5,38,34,"#eee5d3");
+ rect(x+10,y+17,25,18,"#f6eadb");
+ // Глаза
+ rect(x+12,y+18,4,4,"#443b38");
+ rect(x+29,y+18,4,4,"#443b38");
+ rect(x+20,y+28,5,4,"#d18d96");
+ // Тело
+ rect(x+7,y+39,32,27,"#e8dfce");
+ rect(x+10,y+64,10,10,"#d8cbb8");
+ rect(x+28,y+64,10,10,"#d8cbb8");
+}
+
+draw();
+
+function act(type){
+ const messages={
+  hug:"Вы обнялись. В деревне стало чуточку теплее. ♡",
+  flower:"Медвежонок подарил кролику маленький цветок. ✿",
+  camp:"Вы устроились рядом у костра. Вечер только ваш. ☾",
+  letter:"У почтового ящика появилось новое письмо. ✉"
+ };
+ document.getElementById("message").textContent=messages[type];
+}
+</script>
+</body>
+</html>
