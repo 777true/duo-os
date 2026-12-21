@@ -1,444 +1,497 @@
-
+ 
 <!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171a20">
 <title>DUO//OS</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark}
-body{margin:0;background:#171a20;color:#eee;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
-.app{width:100%;max-width:560px;margin:auto;padding:14px}
-header{display:flex;justify-content:space-between;align-items:center;padding:5px 2px}
-.logo{font-size:22px;font-weight:900;letter-spacing:2px}
-.status{font-size:10px;color:#9fc6a6}
+body{margin:0;background:#171a20;color:#eee;font-family:ui-monospace,Menlo,monospace}
+.app{max-width:560px;margin:auto;padding:13px}
+header{display:flex;justify-content:space-between;align-items:center;padding:7px 2px}
+.logo{font-size:23px;font-weight:900;letter-spacing:2px}
+.status{font-size:10px;color:#a8c9a9}
 .panel,.counter{margin-top:13px;padding:14px;background:#222832;border:1px solid #3b4651;border-radius:13px}
 small,.muted{color:#9ba7b5}
-.days{font-size:27px;color:#e3d2a6}
+.days{font-size:28px;color:#e3d2a6}
 .counter{display:flex;justify-content:space-between;align-items:center}
-.scene-wrap{margin-top:13px;background:#303b3c;border:5px solid #343d43;border-radius:13px;overflow:hidden;position:relative}
+.scene-wrap{position:relative;margin-top:13px;border:5px solid #343d43;border-radius:13px;overflow:hidden;background:#303b3c}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation}
-.scene-hint{position:absolute;left:8px;right:8px;bottom:8px;text-align:center;font-size:9px;color:#fff;text-shadow:1px 1px #333;pointer-events:none}
+.scene-hint{position:absolute;bottom:7px;left:0;right:0;text-align:center;font-size:9px;color:white;text-shadow:1px 1px #333;pointer-events:none}
 .location-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
-button{background:#303b46;color:#f0eee4;border:1px solid #52606c;border-radius:9px;padding:12px 7px;font-family:inherit;font-size:11px;cursor:pointer}
+button{background:#303b46;color:#f0eee4;border:1px solid #52606c;border-radius:9px;padding:12px 7px;font-family:inherit;font-size:11px}
 button:active{background:#596d79;transform:scale(.98)}
-button:disabled{opacity:.55}
-.location-tabs button{padding:10px 3px;font-size:10px}
+button:disabled{opacity:.5}
+.location-tabs button{padding:10px 2px;font-size:10px}
 .location-tabs button.active{background:#718777;border-color:#a9c5ad;color:#101812}
-.panel-title{font-size:11px;color:#b8c2c9;margin-bottom:11px;letter-spacing:.5px}
+.panel-title{font-size:11px;color:#c3cbd0;margin-bottom:11px;letter-spacing:.5px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 input{width:100%;padding:12px;margin:6px 0;background:#171e26;border:1px solid #465461;border-radius:8px;color:white;font-family:inherit;font-size:13px}
 .primary{width:100%;margin-top:9px;background:#697e70;border:0}
 .message{margin-top:10px;padding:12px;background:#1b222a;border-radius:8px;color:#d5cba9;font-size:11px;line-height:1.55;min-height:40px}
 .hidden{display:none!important}
-.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
-.photo-grid img{width:100%;height:145px;object-fit:cover;border-radius:8px;background:#151a20}
-.photo-caption{font-size:10px;color:#d5cba9;line-height:1.4;margin-top:5px;overflow-wrap:anywhere}
 .event{padding:9px 0;border-bottom:1px solid #39434c;font-size:10px;color:#d5cba9;line-height:1.5}
 .footer{text-align:center;color:#687582;font-size:9px;margin:18px}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:9px;color:#9ba7b5;margin-top:8px}
-.legend span{display:flex;align-items:center;gap:4px}
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+.wall-label{font-size:9px;color:#f1dfbd;text-align:center;margin:5px 0 8px}
+.wall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-height:300px;overflow-y:auto;padding:5px}
+.frame{padding:5px;background:#80664d;border:3px solid #c4a477;border-radius:4px;box-shadow:2px 3px 0 #493c32;min-width:0}
+.frame img{width:100%;height:78px;object-fit:cover;display:block;background:#252b30}
+.frame p{font-size:8px;color:#f5e5c7;margin:5px 0 1px;overflow-wrap:anywhere}
+.empty-wall{text-align:center;padding:20px 8px;color:#b9ae98;font-size:10px;line-height:1.7}
+.photo-modal{position:fixed;inset:0;background:#090c10ed;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
+.photo-modal img{max-width:100%;max-height:75vh;object-fit:contain;border:7px solid #9a7957;border-radius:5px}
+.photo-modal p{text-align:center;color:#f1dfbd;font-size:12px}
+.photo-modal button{width:100%;margin-top:12px}
+.modal-inner{width:100%;max-width:450px}
 @media(min-width:520px){.app{padding:18px}.scene-wrap{max-width:480px;margin-left:auto;margin-right:auto}}
 </style>
 </head>
 <body>
 <div class="app">
 <header>
-  <div class="logo">DUO//OS</div>
-  <div class="status" id="status">● OFFLINE</div>
+<div class="logo">DUO//OS</div>
+<div class="status" id="status">● OFFLINE</div>
 </header>
 
 <section id="login" class="panel">
-  <div class="panel-title">✦ ВХОД В НАШ МИР</div>
-  <p class="muted">Войди под своим аккаунтом D или A.</p>
-  <input id="email" type="email" placeholder="Email" autocomplete="username">
-  <input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
-  <button class="primary" id="loginButton" onclick="login()">ВОЙТИ В МИР</button>
-  <div class="message" id="loginMessage">Наш маленький мир ждёт вас.</div>
+<div class="panel-title">✦ ВХОД В НАШ МИР</div>
+<p class="muted">Войди под своим аккаунтом D или A.</p>
+<input id="email" type="email" placeholder="Email" autocomplete="username">
+<input id="password" type="password" placeholder="Пароль" autocomplete="current-password">
+<button class="primary" id="loginButton" onclick="login()">ВОЙТИ В МИР</button>
+<div class="message" id="loginMessage">Наш маленький мир ждёт вас.</div>
 </section>
 
 <main id="game" class="hidden">
-  <div class="counter">
-    <div><small>НАШ МАЛЕНЬКИЙ МИР</small><div style="margin-top:7px" id="worldName">OUR LITTLE VILLAGE</div></div>
-    <div style="text-align:right"><div class="days" id="days">0</div><small>дней вместе</small></div>
-  </div>
+<div class="counter">
+<div><small>НАШ МАЛЕНЬКИЙ МИР</small><div style="margin-top:7px" id="worldName">OUR LITTLE VILLAGE</div></div>
+<div style="text-align:right"><div class="days" id="days">0</div><small>дней вместе</small></div>
+</div>
 
-  <div class="scene-wrap">
-    <canvas id="world" width="360" height="420"></canvas>
-    <div class="scene-hint">Нажми на свободное место, чтобы персонаж пошёл туда</div>
-  </div>
-  <div class="location-tabs">
-    <button class="active" data-location="village" onclick="changeLocation('village')">🏡 Деревня</button>
-    <button data-location="home" onclick="changeLocation('home')">🪟 Домик</button>
-    <button data-location="forest" onclick="changeLocation('forest')">🌲 Лес</button>
-    <button data-location="lake" onclick="changeLocation('lake')">🌙 Озеро</button>
-  </div>
-  <div class="legend">
-    <span><i class="dot" style="background:#c69c76"></i> D · медведь</span>
-    <span><i class="dot" style="background:#eee5d3"></i> A · заяц</span>
-    <span>Персонажи видят движения друг друга, когда находятся в одной локации.</span>
-  </div>
+<div class="scene-wrap">
+<canvas id="world" width="360" height="420"></canvas>
+<div class="scene-hint" id="sceneHint">Нажми на землю, чтобы персонаж пошёл туда</div>
+</div>
 
-  <div class="panel">
-    <div class="panel-title">✦ ВЗАИМОДЕЙСТВИЯ</div>
-    <div class="actions">
-      <button onclick="act('hug')">♡ Обняться</button>
-      <button onclick="act('flower')">✿ Подарить цветок</button>
-      <button onclick="act('camp')">☾ К костру</button>
-      <button onclick="act('letter')">✉ Оставить письмо</button>
-    </div>
-    <div class="message" id="message">Добро пожаловать домой.</div>
-  </div>
+<div class="location-tabs">
+<button class="active" data-location="village" onclick="changeLocation('village')">🏡 Деревня</button>
+<button data-location="home" onclick="changeLocation('home')">🪟 Домик</button>
+<button data-location="forest" onclick="changeLocation('forest')">🌲 Лес</button>
+<button data-location="lake" onclick="changeLocation('lake')">🌙 Озеро</button>
+</div>
 
-  <div class="panel">
-    <div class="panel-title">✉ ПОСЛЕДНИЕ СОБЫТИЯ</div>
-    <div id="events" class="muted">Пока здесь тихо...</div>
-  </div>
+<div class="legend">
+<span><i class="dot" style="background:#c69c76"></i> D · медведь</span>
+<span><i class="dot" style="background:#eee5d3"></i> A · заяц</span>
+</div>
 
-  <div class="panel">
-    <div class="panel-title">▧ ФОТОГРАФИИ НАШЕГО МИРА</div>
-    <input id="photoFile" type="file" accept="image/*">
-    <input id="caption" type="text" maxlength="180" placeholder="Подпись к фотографии">
-    <button class="primary" id="uploadButton" onclick="uploadPhoto()">ДОБАВИТЬ ФОТО</button>
-    <div class="message" id="photoMessage">Фотографии останутся в вашем общем мире.</div>
-    <div class="photo-grid" id="photos"></div>
-  </div>
+<div class="panel">
+<div class="panel-title">✦ ВЗАИМОДЕЙСТВИЯ</div>
+<div class="actions">
+<button onclick="act('hug')">♡ Обняться</button>
+<button onclick="act('flower')">✿ Подарить цветок</button>
+<button onclick="act('camp')">☾ К костру</button>
+<button onclick="act('letter')">✉ Оставить письмо</button>
+</div>
+<div class="message" id="message">Добро пожаловать домой.</div>
+</div>
 
-  <div class="panel">
-    <div class="panel-title">ВАШ АККАУНТ</div>
-    <div id="memberInfo" class="muted"></div>
-    <button style="margin-top:12px;width:100%" onclick="logout()">ВЫЙТИ ИЗ МИРА</button>
-  </div>
+<div class="panel">
+<div class="panel-title">✦ НАША ФОТОСТЕНА</div>
+<div class="wall-label">♡ OUR LITTLE MEMORIES ♡</div>
+<div id="wall" class="wall-grid">
+<div class="empty-wall">Фотографии появятся здесь...</div>
+</div>
+<div class="message">Все фотографии общие. Новые снимки появляются на стене в домике.</div>
+</div>
+
+<div class="panel">
+<div class="panel-title">▧ ДОБАВИТЬ ФОТОГРАФИЮ</div>
+<input id="photoFile" type="file" accept="image/*">
+<input id="caption" type="text" maxlength="180" placeholder="Подпись к фотографии">
+<button class="primary" id="uploadButton" onclick="uploadPhoto()">ДОБАВИТЬ ФОТО</button>
+<div class="message" id="photoMessage">Пусть ваши воспоминания останутся в этом мире. ♡</div>
+</div>
+
+<div class="panel">
+<div class="panel-title">✉ ПОСЛЕДНИЕ СОБЫТИЯ</div>
+<div id="events" class="muted">Пока здесь тихо...</div>
+</div>
+
+<div class="panel">
+<div class="panel-title">ВАШ АККАУНТ</div>
+<div id="memberInfo" class="muted"></div>
+<button style="margin-top:12px;width:100%" onclick="logout()">ВЫЙТИ ИЗ МИРА</button>
+</div>
 </main>
 <div class="footer">DUO//OS · TWO SOULS · ONE WORLD</div>
 </div>
 
-<script>
-const SUPABASE_URL = "https://fzjfxsitujnxowiwkzqm.supabase.co";
-const SUPABASE_KEY = "sb_publishable_A6ThZYfxiQunQSP1ejULIg_aPnNpuZg";
-const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+<div id="photoModal" class="photo-modal hidden" onclick="closePhoto()">
+<div class="modal-inner" onclick="event.stopPropagation()">
+<img id="largePhoto" src="" alt="Наша фотография">
+<p id="largeCaption"></p>
+<button onclick="closePhoto()">ЗАКРЫТЬ</button>
+</div>
+</div>
 
-let currentUser=null, member=null, world=null, otherMember=null;
-let refreshTimer=null, animationFrame=null, isRefreshing=false;
-let locationNow="village", eventsCache=[];
-let hugUntil=0;
-const characters={
-  bear:{x:125,y:300,tx:125,ty:300,walking:false,phase:0},
-  rabbit:{x:220,y:300,tx:220,ty:300,walking:false,phase:0}
-};
-let remote={x:220,y:300,location:"village",updated:0};
-const locationNames={village:"Деревня",home:"Домик",forest:"Лес",lake:"Озеро"};
-const messages={
- hug:"Вы обнялись. В деревне стало чуточку теплее. ♡",
- flower:"Подарен маленький цветок. Он останется здесь. ✿",
- camp:"Вы устроились рядом у костра. ☾",
- letter:"У почтового ящика появилось новое письмо. ✉"
-};
-const canvas=document.getElementById("world");
-const ctx=canvas.getContext("2d");
+<script>
+const SUPABASE_URL="https://fzjfxsitujnxowiwkzqm.supabase.co";
+const SUPABASE_KEY="sb_publishable_A6ThZYfxiQunQSP1ejULIg_aPnNpuZg";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+let currentUser=null,member=null,world=null,otherMember=null;
+let refreshTimer=null,animationFrame=null,isRefreshing=false;
+let locationNow="village",eventsCache=[],photoCache=[];
+let hugStart=0,hugUntil=0,lastHugId=null,remote={x:220,y:300,location:"village"};
+const canvas=document.getElementById("world"),ctx=canvas.getContext("2d");
 ctx.imageSmoothingEnabled=false;
 
-function el(id){return document.getElementById(id)}
-function setMessage(value){el("message").textContent=value}
-function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
-function text(t,x,y,size,color){ctx.fillStyle=color;ctx.font=size+"px monospace";ctx.fillText(t,x,y)}
-function hashColor(n){return n%2?"#f1d89b":"#e7d4a9"}
+const names={village:"Деревня",home:"Домик",forest:"Лес",lake:"Озеро"};
+const messages={
+hug:"Вы обнялись. ♡ Пусть этот момент останется с вами.",
+flower:"Маленький цветок для самого близкого человека. ✿",
+camp:"Вы устроились рядом у костра. ☾",
+letter:"У почтового ящика появилось письмо. ✉"
+};
+const chars={
+bear:{x:125,y:300,tx:125,ty:300,phase:0},
+rabbit:{x:220,y:300,tx:220,ty:300,phase:0}
+};
+let hugPair=false;
 
-function drawTree(x,y,scale=1){
-  rect(x+12*scale,y+24*scale,9*scale,25*scale,"#775e49");
-  rect(x,y+7*scale,34*scale,27*scale,"#527c5d");
-  rect(x+7*scale,y,23*scale,25*scale,"#729875");
-  rect(x+10*scale,y+5*scale,7*scale,7*scale,"#8eae80");
+function el(id){return document.getElementById(id)}
+function say(t){el("message").textContent=t}
+function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
+function txt(t,x,y,s,c){ctx.fillStyle=c;ctx.font=s+"px monospace";ctx.fillText(t,x,y)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function own(){return member?.character_type==="rabbit"?chars.rabbit:chars.bear}
+function ownType(){return member?.character_type==="rabbit"?"rabbit":"bear"}
+function otherType(){return ownType()==="bear"?"rabbit":"bear"}
+
+function tree(x,y,s=1){
+rect(x+12*s,y+25*s,9*s,25*s,"#76563e");
+rect(x,y+8*s,34*s,27*s,"#41694b");
+rect(x+5*s,y,26*s,28*s,"#648b5d");
+rect(x+9*s,y+5*s,8*s,8*s,"#91ad72");
+rect(x+22*s,y+13*s,6*s,5*s,"#789d6a");
 }
-function drawHouse(x,y){
-  rect(x+18,y+42,120,75,"#ead8b4");
-  rect(x+8,y+30,140,20,"#785c53");
-  rect(x+28,y+12,100,20,"#785c53");
-  rect(x+48,y-5,60,18,"#785c53");
-  rect(x+65,y+75,28,42,"#87644e");
-  rect(x+36,y+58,25,25,"#8ba6a2");rect(x+100,y+58,25,25,"#8ba6a2");
-  rect(x+47,y+58,3,25,"#f2dfb6");rect(x+36,y+69,25,3,"#f2dfb6");
-  rect(x+111,y+58,3,25,"#f2dfb6");rect(x+100,y+69,25,3,"#f2dfb6");
+function flower(x,y,c="#e9b5b1"){
+rect(x,y+5,3,8,"#47764c");rect(x-3,y+1,9,4,c);rect(x,y-2,3,4,"#fff0c8");
 }
-function drawBear(x,y,phase=0){
-  const step=Math.sin(phase)*2;
-  rect(x+5,y,10,10,"#9a7054");rect(x+29,y,10,10,"#9a7054");
-  rect(x+3,y+8,40,35,"#ad8463");rect(x+8,y+16,30,25,"#c69c76");
-  rect(x+12,y+20,4,4,"#352b29");rect(x+29,y+20,4,4,"#352b29");
-  rect(x+19,y+30,9,5,"#49332e");rect(x+8,y+43,31,24,"#9a7054");
-  rect(x+11,y+65+step,10,9,"#6e5043");rect(x+28,y+65-step,10,9,"#6e5043");
+function house(){
+rect(83,145,165,112,"#cbb28a");
+rect(72,133,187,19,"#805b4d");
+rect(91,112,150,22,"#765147");
+rect(110,93,110,20,"#765147");
+rect(133,72,65,21,"#765147");
+rect(145,198,38,59,"#785742");
+rect(103,170,28,28,"#83a8a0");rect(200,170,28,28,"#83a8a0");
+rect(115,170,4,28,"#f1dfbd");rect(103,182,28,4,"#f1dfbd");
+rect(211,170,4,28,"#f1dfbd");rect(200,182,28,4,"#f1dfbd");
+rect(149,211,4,4,"#e7c783");
 }
-function drawRabbit(x,y,phase=0){
-  const step=Math.sin(phase)*2;
-  rect(x+7,y-17,9,25,"#e8dfce");rect(x+25,y-17,9,25,"#e8dfce");
-  rect(x+10,y-12,4,15,"#dca6a8");rect(x+28,y-12,4,15,"#dca6a8");
-  rect(x+3,y+5,38,34,"#eee5d3");rect(x+10,y+17,25,18,"#f6eadb");
-  rect(x+12,y+18,4,4,"#443b38");rect(x+29,y+18,4,4,"#443b38");
-  rect(x+20,y+28,5,4,"#d18d96");rect(x+7,y+39,32,27,"#e8dfce");
-  rect(x+10,y+64+step,10,10,"#d8cbb8");rect(x+28,y+64-step,10,10,"#d8cbb8");
+function bear(x,y,p=0){
+let b=Math.sin(p)*2;
+rect(x+5,y,11,11,"#8f694e");rect(x+29,y,11,11,"#8f694e");
+rect(x+2,y+8,42,36,"#ad8463");rect(x+8,y+16,30,25,"#c69c76");
+rect(x+12,y+21,4,4,"#352b29");rect(x+29,y+21,4,4,"#352b29");
+rect(x+19,y+31,9,5,"#49332e");
+rect(x+8,y+44,31,24,"#9a7054");
+rect(x+10,y+65+b,11,10,"#6e5043");rect(x+28,y+65-b,11,10,"#6e5043");
+}
+function rabbit(x,y,p=0){
+let b=Math.sin(p)*2;
+rect(x+7,y-18,10,26,"#e8dfce");rect(x+26,y-18,10,26,"#e8dfce");
+rect(x+10,y-12,4,15,"#dca6a8");rect(x+29,y-12,4,15,"#dca6a8");
+rect(x+3,y+5,39,35,"#eee5d3");rect(x+10,y+17,26,18,"#f6eadb");
+rect(x+12,y+18,4,4,"#443b38");rect(x+30,y+18,4,4,"#443b38");
+rect(x+20,y+28,5,4,"#d18d96");
+rect(x+7,y+40,33,26,"#e8dfce");
+rect(x+10,y+64+b,10,10,"#d8cbb8");rect(x+28,y+64-b,10,10,"#d8cbb8");
 }
 function drawGround(){
-  const palettes={
-    village:["#a9c5ad","#789b71","#86a77a"],
-    home:["#c8b99c","#9a8065","#ad9273"],
-    forest:["#829c7d","#54775a","#658b66"],
-    lake:["#9dbbc0","#648f9a","#78a6aa"]
-  };
-  const p=palettes[locationNow];
-  rect(0,0,360,420,p[0]);rect(0,205,360,215,p[1]);rect(0,260,360,160,p[2]);
-  if(locationNow==="village"){
-    rect(145,205,75,215,"#c5ad83");rect(155,205,55,215,"#d5bd91");
-    drawHouse(100,105);
-    [10,82,290,330].forEach(x=>drawTree(x,105,.9));
-    drawTree(20,215,.85);drawTree(285,207,.9);
-    rect(280,345,28,8,"#745b4b");rect(288,330,10,17,"#d78d52");rect(291,319,7,18,"#f1d28d");
-    text("✉",284,314,12,"#fff0c8");
-  } else if(locationNow==="home"){
-    rect(0,0,360,420,"#c8b99c");
-    rect(20,40,320,350,"#b99f7c");
-    rect(35,55,290,320,"#d9c8a9");
-    rect(50,72,260,120,"#9b795f");
-    rect(58,80,244,104,"#e8d8ba");
-    [80,150,220].forEach((x,i)=>{
-      rect(x,105,42,45,"#745746");rect(x+4,109,34,37,["#a7c3b0","#b6c6d5","#d8b7a9"][i]);
-      rect(x+8,116,26,18,"#e9dfc8");rect(x+15,136,12,5,"#856a54");
-    });
-    rect(145,265,70,125,"#87644e");rect(155,280,50,110,"#a77e60");
-    text("OUR HOME",130,225,10,"#705b48");
-  } else if(locationNow==="forest"){
-    [0,55,120,190,255,315].forEach((x,i)=>drawTree(x,65+(i%2)*30,1.3));
-    rect(0,300,360,22,"#8caa78");
-    rect(38,210,284,18,"#6e8d68");
-    for(let i=0;i<8;i++){rect(25+i*42,355+(i%2)*15,5,5,"#e8d99a");}
-    text("QUIET FOREST",115,395,10,"#eaf0d7");
-  } else if(locationNow==="lake"){
-    rect(35,105,290,235,"#5c8995");rect(45,115,270,215,"#83b4b7");
-    rect(55,145,250,5,"#b7d7cf");rect(80,205,200,4,"#b7d7cf");
-    rect(20,340,320,30,"#6e916d");
-    drawTree(8,70,.9);drawTree(300,65,1);
-    rect(270,30,28,28,"#f1d89b");
-    text("MOONLIGHT LAKE",105,395,10,"#f0f0dc");
-  }
-  if(locationNow==="village"||locationNow==="forest"){
-    for(let i=0;i<8;i++){
-      const x=22+i*43,y=280+(i%3)*33;
-      rect(x,y,4,7,"#e9d8a5");rect(x-3,y-3,10,5,hashColor(i));
-    }
-  }
+const p={
+village:["#a8c39d","#78966e","#91aa7c"],
+home:["#b99b78","#8b7059","#d0b894"],
+forest:["#68886c","#3e654d","#547b5a"],
+lake:["#8db6b6","#4f8289","#76a6a4"]
+}[locationNow];
+rect(0,0,360,420,p[0]);rect(0,210,360,210,p[1]);rect(0,300,360,120,p[2]);
+if(locationNow==="village"){
+rect(145,190,75,230,"#c5ad83");rect(158,190,48,230,"#ddc69b");
+house();
+tree(5,110,1);tree(285,115,1);tree(20,225,.9);tree(300,220,.9);
+for(let i=0;i<10;i++)flower(20+i*34,355+(i%3)*15,i%2?"#e8b3b0":"#f2d88c");
+rect(273,337,35,8,"#76583e");rect(285,318,8,21,"#d18b52");rect(288,307,5,17,"#ffe0a0");
+rect(275,370,45,5,"#76583e");
+txt("✉",285,302,12,"#fff1c8");
+}else if(locationNow==="home"){
+rect(0,0,360,420,"#b99b78");
+rect(15,35,330,350,"#8c7057");rect(27,48,306,325,"#d7c19d");
+rect(40,62,280,135,"#765c49");rect(48,70,264,119,"#e9d8b8");
+rect(50,201,260,5,"#8e6e4d");
+rect(55,214,250,10,"#a17a54");
+rect(42,330,276,24,"#805e47");
+rect(52,355,256,12,"#674e3d");
+rect(72,280,62,45,"#9a7656");rect(77,270,52,15,"#b18b67");
+rect(228,279,57,45,"#9a7656");rect(222,269,68,14,"#b18b67");
+rect(145,275,68,99,"#8a6549");
+rect(152,285,54,89,"#a57d5a");
+txt("OUR HOME",137,242,11,"#76583f");
+rect(70,80,4,90,"#9a7957");rect(286,80,4,90,"#9a7957");
+}else if(locationNow==="forest"){
+for(let i=0;i<8;i++)tree(i*48-10,55+(i%2)*30,1.35);
+rect(0,285,360,20,"#769365");rect(0,310,360,110,"#52754e");
+rect(28,220,305,15,"#75956a");
+for(let i=0;i<16;i++)flower(10+i*22,350+(i%4)*12,i%2?"#e6b5b4":"#e7d58d");
+rect(35,180,5,65,"#77583f");rect(30,177,15,8,"#9c7951");
+rect(265,180,5,65,"#77583f");rect(260,177,15,8,"#9c7951");
+txt("QUIET FOREST",115,395,10,"#f0e9ce");
+}else if(locationNow==="lake"){
+rect(24,105,312,245,"#477d88");rect(34,115,292,225,"#7db0ae");
+rect(45,150,270,4,"#b9d8c7");rect(65,205,225,4,"#c7dfd1");
+rect(80,255,190,3,"#b9d8c7");rect(0,340,360,80,"#668b65");
+tree(0,65,.95);tree(300,55,1);
+rect(265,32,28,28,"#f1d89b");rect(271,38,16,16,"#f7e9bc");
+for(let i=0;i<8;i++)rect(45+i*39,300+(i%2)*12,12,3,"#d2e6d5");
+txt("MOONLIGHT LAKE",105,395,10,"#f0f0dc");
+}
+for(let i=0;i<8;i++){
+let x=15+i*44,y=270+(i%3)*22;
+if(locationNow!=="home")flower(x,y,i%2?"#e8b3b0":"#f2d88c");
+}
 }
 function drawEvents(){
-  for(const e of eventsCache.slice().reverse()){
-    const d=e.event_data||{};
-    if(d.location!==locationNow)continue;
-    if(e.event_type==="flower"&&Number.isFinite(d.x)&&Number.isFinite(d.y)){
-      rect(d.x,d.y,4,9,"#47764c");rect(d.x-3,d.y-4,10,5,"#e8b3b0");
-    }
-    if(e.event_type==="letter"){
-      const x=locationNow==="village"?290:(Number(d.x)||180);
-      const y=locationNow==="village"?340:(Number(d.y)||300);
-      rect(x,y,13,9,"#f1dfb6");rect(x+5,y+3,3,3,"#bd8975");
-    }
-    if(e.event_type==="camp"&&locationNow==="village"){
-      rect(286,319,7,15,"#d98c52");rect(289,309,6,14,"#f3d28b");
-    }
-  }
+for(const e of eventsCache.slice().reverse()){
+const d=e.event_data||{};
+if(d.location!==locationNow)continue;
+if(e.event_type==="flower"&&Number.isFinite(Number(d.x)))flower(Number(d.x),Number(d.y),"#e8b3b0");
+if(e.event_type==="letter"){
+rect(Number(d.x)||285,Number(d.y)||340,13,9,"#f1dfb6");
+rect((Number(d.x)||285)+5,(Number(d.y)||340)+3,3,3,"#bd8975");
+}
+if(e.event_type==="camp"&&locationNow==="village"){
+rect(283,325,8,16,"#d98c52");rect(285,313,6,16,"#f3d28b");
+}
+}
+}
+function drawCharacter(type,x,y,phase){
+if(type==="rabbit")rabbit(x,y,phase);else bear(x,y,phase);
 }
 function drawWorld(){
-  drawGround();
-  drawEvents();
-  const own=member?.character_type==="rabbit"?characters.rabbit:characters.bear;
-  const ownType=member?.character_type==="rabbit"?"rabbit":"bear";
-  const otherType=ownType==="bear"?"rabbit":"bear";
-  if(otherMember&&remote.location===locationNow){
-    if(otherType==="rabbit")drawRabbit(remote.x,remote.y,performance.now()/180);
-    else drawBear(remote.x,remote.y,performance.now()/180);
-    text(otherMember.nickname||"A",remote.x-2,remote.y-23,9,"#fff");
-  }
-  if(ownType==="rabbit")drawRabbit(own.x,own.y,own.phase);
-  else drawBear(own.x,own.y,own.phase);
-  text(member?.nickname||"D",own.x-2,own.y-23,9,"#fff");
-  if(Date.now()<hugUntil){
-    text("♡",own.x+13,own.y-34,18,"#fff0cf");
-    if(otherMember&&remote.location===locationNow)text("♡",remote.x+13,remote.y-34,18,"#fff0cf");
-  }
-  text(locationNames[locationNow].toUpperCase(),12,18,10,"#f8f2df");
+drawGround();drawEvents();
+let c=own(),other=otherType();
+if(otherMember&&remote.location===locationNow){
+drawCharacter(other,remote.x,remote.y,performance.now()/180);
+txt(otherMember.nickname||"A",remote.x,remote.y-25,9,"#fff");
 }
-function ownCharacter(){
-  return member?.character_type==="rabbit"?characters.rabbit:characters.bear;
+drawCharacter(ownType(),c.x,c.y,c.phase);
+txt(member?.nickname||"D",c.x,c.y-25,9,"#fff");
+if(Date.now()<hugUntil){
+let t=(Date.now()-hugStart)/110;
+let hx=c.x+16,hy=c.y-45-Math.abs(Math.sin(t))*7;
+txt("♡",hx,hy,19,"#fff0d0");
+txt("♥",hx-12,hy-13,12,"#f2a6b0");
+if(otherMember&&remote.location===locationNow)txt("♡",remote.x+12,remote.y-45-Math.abs(Math.sin(t))*7,19,"#fff0d0");
+}
+txt(names[locationNow].toUpperCase(),12,18,10,"#fff4d8");
 }
 function tick(){
-  const c=ownCharacter();
-  const dx=c.tx-c.x,dy=c.ty-c.y,dist=Math.hypot(dx,dy);
-  if(dist>1.3){
-    c.walking=true;c.x+=dx/dist*1.65;c.y+=dy/dist*1.65;c.phase+=.22;
-  } else {c.x=c.tx;c.y=c.ty;c.walking=false;c.phase*=.85;}
-  drawWorld();
-  animationFrame=requestAnimationFrame(tick);
+let c=own();
+if(c){
+let dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);
+if(d>1.2){c.x+=dx/d*1.6;c.y+=dy/d*1.6;c.phase+=.23}
+else{c.x=c.tx;c.y=c.ty;c.phase*=.85}
+if(Date.now()<hugUntil&&hugPair){
+let targetX=remote.x-43;
+c.x+=(targetX-c.x)*.055;
+c.y+=(remote.y-c.y)*.055;
 }
-function startAnimation(){
-  if(animationFrame)cancelAnimationFrame(animationFrame);
-  tick();
 }
-function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+drawWorld();
+animationFrame=requestAnimationFrame(tick);
+}
+function startAnimation(){if(animationFrame)cancelAnimationFrame(animationFrame);tick()}
+
 canvas.addEventListener("click",async ev=>{
-  if(!member||!world)return;
-  const r=canvas.getBoundingClientRect();
-  const x=clamp((ev.clientX-r.left)*canvas.width/r.width,25,315);
-  const y=clamp((ev.clientY-r.top)*canvas.height/r.height,65,365);
-  const c=ownCharacter();
-  c.tx=x;c.ty=y;
-  const {error}=await db.from("world_events").insert({
-    world_id:world.id,member_id:member.id,event_type:"move",
-    event_data:{x,y,location:locationNow,by:member.nickname}
-  });
-  if(error)setMessage("Не удалось сохранить движение: "+error.message);
+if(!member||!world)return;
+if(locationNow==="home"){
+const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*360/r.width,y=(ev.clientY-r.top)*420/r.height;
+if(y<200&&x>35&&x<325){say("Фотографии смотри на общей фотостене ниже. ♡");return}
+}
+const r=canvas.getBoundingClientRect();
+const x=clamp((ev.clientX-r.left)*360/r.width,25,315);
+const y=clamp((ev.clientY-r.top)*420/r.height,65,365);
+let c=own();c.tx=x;c.ty=y;
+const {error}=await db.from("world_events").insert({
+world_id:world.id,member_id:member.id,event_type:"move",
+event_data:{x,y,location:locationNow,by:member.nickname}
+});
+if(error)say("Ошибка движения: "+error.message);
 });
 
 async function changeLocation(loc){
-  if(!locationNames[loc]||!member)return;
-  locationNow=loc;
-  document.querySelectorAll(".location-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.location===loc));
-  const c=ownCharacter();
-  const starts={village:[125,300],home:[160,320],forest:[130,300],lake:[145,300]};
-  c.x=starts[loc][0];c.y=starts[loc][1];c.tx=c.x;c.ty=c.y;
-  drawWorld();
-  const {error}=await db.from("world_events").insert({
-    world_id:world.id,member_id:member.id,event_type:"move",
-    event_data:{x:c.x,y:c.y,location:loc,by:member.nickname}
-  });
-  if(error)setMessage("Локация открыта, но синхронизация не удалась: "+error.message);
-  else setMessage("Вы пришли: "+locationNames[loc]+".");
+if(!names[loc]||!member)return;
+locationNow=loc;
+document.querySelectorAll(".location-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.location===loc));
+let starts={village:[125,300],home:[160,320],forest:[130,300],lake:[145,300]};
+let c=own();c.x=c.tx=starts[loc][0];c.y=c.ty=starts[loc][1];
+drawWorld();
+await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"move",event_data:{x:c.x,y:c.y,location:loc,by:member.nickname}});
+say("Вы пришли: "+names[loc]+".");
 }
 
 async function login(){
-  const email=el("email").value.trim(),password=el("password").value;
-  if(!email||!password){el("loginMessage").textContent="Введи email и пароль.";return}
-  el("loginButton").disabled=true;el("loginMessage").textContent="Входим...";
-  const {data,error}=await db.auth.signInWithPassword({email,password});
-  el("loginButton").disabled=false;
-  if(error){el("loginMessage").textContent="Ошибка входа: "+error.message;return}
-  await initialize(data.user);
+let email=el("email").value.trim(),password=el("password").value;
+if(!email||!password){el("loginMessage").textContent="Введи email и пароль.";return}
+el("loginButton").disabled=true;el("loginMessage").textContent="Входим...";
+let {data,error}=await db.auth.signInWithPassword({email,password});
+el("loginButton").disabled=false;
+if(error){el("loginMessage").textContent="Ошибка входа: "+error.message;return}
+await initialize(data.user);
 }
 async function logout(){
-  if(refreshTimer)clearInterval(refreshTimer);
-  if(animationFrame)cancelAnimationFrame(animationFrame);
-  await db.auth.signOut();
-  currentUser=null;member=null;world=null;otherMember=null;
-  el("game").classList.add("hidden");el("login").classList.remove("hidden");
-  el("status").textContent="● OFFLINE";
+if(refreshTimer)clearInterval(refreshTimer);
+if(animationFrame)cancelAnimationFrame(animationFrame);
+await db.auth.signOut();
+currentUser=null;member=null;world=null;otherMember=null;
+el("game").classList.add("hidden");el("login").classList.remove("hidden");
+el("status").textContent="● OFFLINE";
 }
 async function initialize(user){
-  currentUser=user;el("loginMessage").textContent="Загружаем ваш мир...";
-  el("status").textContent="● CONNECTING";
-  const {data:m,error:memberError}=await db.from("members").select("*").eq("user_id",user.id).maybeSingle();
-  if(memberError||!m){el("loginMessage").textContent="Не удалось найти участника мира. "+(memberError?.message||"Проверь участника.");await db.auth.signOut();return}
-  member=m;
-  const {data:w,error:worldError}=await db.from("worlds").select("*").eq("id",member.world_id).single();
-  if(worldError||!w){el("loginMessage").textContent="Не удалось загрузить мир: "+worldError.message;return}
-  world=w;
-  const {data:members,error:membersError}=await db.from("members").select("*").eq("world_id",world.id);
-  if(membersError){el("loginMessage").textContent="Не удалось загрузить второго участника: "+membersError.message;return}
-  otherMember=(members||[]).find(x=>x.id!==member.id)||null;
-  el("login").classList.add("hidden");el("game").classList.remove("hidden");
-  el("status").textContent="● WORLD ONLINE";el("worldName").textContent=world.name;
-  el("memberInfo").textContent=member.nickname+" · "+member.character_type;
-  const start=new Date(world.relationship_start+"T00:00:00"),today=new Date();
-  today.setHours(0,0,0,0);
-  el("days").textContent=Math.max(0,Math.floor((today-start)/86400000));
-  locationNow="village";
-  const c=ownCharacter();c.x=c.tx=member.character_type==="rabbit"?220:125;c.y=c.ty=300;
-  drawWorld();startAnimation();
-  await refreshWorld();
-  if(refreshTimer)clearInterval(refreshTimer);
-  refreshTimer=setInterval(refreshWorld,3000);
-}
-async function act(type){
-  if(!member||!world)return;
-  const c=ownCharacter();
-  if(type==="camp"){
-    if(locationNow!=="village")await changeLocation("village");
-    c.tx=290;c.ty=320;
-  }
-  if(type==="hug"&&otherMember&&remote.location===locationNow){
-    c.tx=clamp(remote.x-45,35,300);c.ty=clamp(remote.y,90,350);hugUntil=Date.now()+4500;
-  }
-  const data={message:messages[type],by:member.nickname,location:locationNow,x:c.x+15,y:c.y+65};
-  const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:type,event_data:data});
-  if(error){setMessage("Не удалось сохранить: "+error.message);return}
-  setMessage(messages[type]);
-  await refreshWorld();
-}
-async function refreshWorld(){
-  if(!world||isRefreshing)return;
-  isRefreshing=true;
-  try{
-    const {data:events,error:eventError}=await db.from("world_events").select("*").eq("world_id",world.id).order("created_at",{ascending:false}).limit(60);
-    if(!eventError){
-      eventsCache=events||[];
-      const latestMove=eventsCache.find(e=>e.event_type==="move"&&e.member_id!==member.id);
-      if(latestMove&&latestMove.event_data){
-        const d=latestMove.event_data;
-        remote={x:Number(d.x)||220,y:Number(d.y)||300,location:d.location||"village",updated:new Date(latestMove.created_at).getTime()};
-      }
-      const container=el("events");container.innerHTML="";
-      const visible=eventsCache.filter(e=>e.event_type!=="move").slice(0,10);
-      if(!visible.length)container.textContent="Пока здесь тихо...";
-      visible.forEach(e=>{
-        const div=document.createElement("div");div.className="event";
-        div.textContent=(e.event_data?.by||"Кто-то")+": "+(e.event_data?.message||e.event_type);
-        container.appendChild(div);
-      });
-    }
-    const {data:photos,error:photoError}=await db.from("photos").select("*").eq("world_id",world.id).order("created_at",{ascending:false}).limit(40);
-    if(!photoError){
-      const grid=el("photos");grid.innerHTML="";
-      for(const p of (photos||[])){
-        const {data:urlData}=await db.storage.from("duo-photos").createSignedUrl(p.storage_path,3600);
-        if(urlData?.signedUrl){
-          const wrap=document.createElement("div"),img=document.createElement("img");
-          img.src=urlData.signedUrl;img.alt=p.caption||"Фото нашего мира";wrap.appendChild(img);
-          if(p.caption){const cap=document.createElement("div");cap.className="photo-caption";cap.textContent=p.caption;wrap.appendChild(cap)}
-          grid.appendChild(wrap);
-        }
-      }
-    }
-  } finally {isRefreshing=false}
-}
-async function uploadPhoto(){
-  const file=el("photoFile").files[0],caption=el("caption").value.trim(),out=el("photoMessage");
-  if(!file){out.textContent="Сначала выбери фотографию.";return}
-  if(!member||!world)return;
-  if(file.size>10*1024*1024){out.textContent="Файл больше 10 МБ. Выбери фото поменьше.";return}
-  el("uploadButton").disabled=true;out.textContent="Загружаем фотографию...";
-  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const path=world.id+"/"+member.id+"/"+Date.now()+"_"+safeName;
-  const {error:uploadError}=await db.storage.from("duo-photos").upload(path,file,{contentType:file.type,upsert:false});
-  if(uploadError){out.textContent="Ошибка загрузки: "+uploadError.message;el("uploadButton").disabled=false;return}
-  const {error:insertError}=await db.from("photos").insert({world_id:world.id,member_id:member.id,storage_path:path,caption:caption});
-  if(insertError){out.textContent="Фото загружено, но запись не создана: "+insertError.message;el("uploadButton").disabled=false;return}
-  out.textContent="Фотография появилась в вашем мире! ♡";
-  el("photoFile").value="";el("caption").value="";el("uploadButton").disabled=false;
-  await refreshWorld();
+currentUser=user;el("loginMessage").textContent="Загружаем ваш мир...";
+el("status").textContent="● CONNECTING";
+let {data:m,error:me}=await db.from("members").select("*").eq("user_id",user.id).maybeSingle();
+if(me||!m){el("loginMessage").textContent="Не удалось найти участника: "+(me?.message||"проверь настройки");await db.auth.signOut();return}
+member=m;
+let {data:w,error:we}=await db.from("worlds").select("*").eq("id",member.world_id).single();
+if(we||!w){el("loginMessage").textContent="Ошибка мира: "+we.message;return}
+world=w;
+let {data:members,error:membersError}=await db.from("members").select("*").eq("world_id",world.id);
+if(membersError){el("loginMessage").textContent=membersError.message;return}
+otherMember=(members||[]).find(x=>x.id!==member.id)||null;
+el("login").classList.add("hidden");el("game").classList.remove("hidden");
+el("status").textContent="● WORLD ONLINE";
+el("worldName").textContent=world.name;
+el("memberInfo").textContent=member.nickname+" · "+member.character_type;
+let start=new Date(world.relationship_start+"T00:00:00"),today=new Date();today.setHours(0,0,0,0);
+el("days").textContent=Math.max(0,Math.floor((today-start)/86400000));
+locationNow="village";
+let c=own();c.x=c.tx=member.character_type==="rabbit"?220:125;c.y=c.ty=300;
+drawWorld();startAnimation();
+await refreshWorld();
+if(refreshTimer)clearInterval(refreshTimer);
+refreshTimer=setInterval(refreshWorld,3000);
 }
 
-// Restore an existing login session when the page is opened again.
-db.auth.getSession().then(({data,error})=>{
-  if(error){el("loginMessage").textContent="Ошибка сессии: "+error.message;return}
-  if(data.session)initialize(data.session.user);
+async function act(type){
+if(!member||!world)return;
+let c=own();
+if(type==="camp"){
+if(locationNow!=="village")await changeLocation("village");
+c.tx=290;c.ty=320;
+}
+if(type==="hug"){
+if(!otherMember){say("Второй персонаж ещё не подключился.");return}
+if(remote.location!==locationNow){say("Сначала встретьтесь в одной локации. ♡");return}
+hugStart=Date.now();hugUntil=hugStart+5000;hugPair=true;
+c.tx=clamp(remote.x-43,30,300);c.ty=remote.y;
+}
+let data={message:messages[type],by:member.nickname,location:locationNow,x:c.x+15,y:c.y+65};
+let {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:type,event_data:data});
+if(error){say("Не удалось сохранить: "+error.message);return}
+say(messages[type]);await refreshWorld();
+}
+
+function openPhoto(url,caption){
+el("largePhoto").src=url;el("largeCaption").textContent=caption||"♡";
+el("photoModal").classList.remove("hidden");
+}
+function closePhoto(){el("photoModal").classList.add("hidden");el("largePhoto").src=""}
+
+async function refreshWorld(){
+if(!world||isRefreshing)return;
+isRefreshing=true;
+try{
+let {data:events,error:eventError}=await db.from("world_events").select("*").eq("world_id",world.id).order("created_at",{ascending:false}).limit(100);
+if(!eventError){
+eventsCache=events||[];
+let latestMove=eventsCache.find(e=>e.event_type==="move"&&e.member_id!==member.id);
+if(latestMove?.event_data){
+let d=latestMove.event_data;
+remote={x:Number(d.x)||220,y:Number(d.y)||300,location:d.location||"village"};
+}
+let newHug=eventsCache.find(e=>e.event_type==="hug"&&e.member_id!==member.id);
+if(newHug&&newHug.id!==lastHugId&&newHug.event_data?.location===locationNow){
+lastHugId=newHug.id;hugStart=Date.now();hugUntil=hugStart+5000;hugPair=false;
+say((newHug.event_data.by||"Ваш человек")+" хочет обняться. ♡");
+}
+let container=el("events");container.innerHTML="";
+let visible=eventsCache.filter(e=>e.event_type!=="move").slice(0,10);
+if(!visible.length)container.textContent="Пока здесь тихо...";
+visible.forEach(e=>{
+let div=document.createElement("div");div.className="event";
+div.textContent=(e.event_data?.by||"Кто-то")+": "+(e.event_data?.message||e.event_type);
+container.appendChild(div);
 });
-db.auth.onAuthStateChange((event,session)=>{
-  if(event==="SIGNED_OUT"){
-    if(refreshTimer)clearInterval(refreshTimer);
-    if(animationFrame)cancelAnimationFrame(animationFrame);
-    el("game").classList.add("hidden");el("login").classList.remove("hidden");
-    el("status").textContent="● OFFLINE";
-  }
+}
+let {data:photos,error:photoError}=await db.from("photos").select("*").eq("world_id",world.id).order("created_at",{ascending:false}).limit(100);
+if(!photoError){
+let wall=el("wall");wall.innerHTML="";
+if(!photos?.length){wall.innerHTML='<div class="empty-wall">Пока здесь пусто.<br>Добавьте первую фотографию,<br>и она появится в вашей истории. ♡</div>'}
+else{
+for(const p of photos){
+let {data:urlData}=await db.storage.from("duo-photos").createSignedUrl(p.storage_path,3600);
+if(urlData?.signedUrl){
+let frame=document.createElement("div");frame.className="frame";
+let img=document.createElement("img");img.src=urlData.signedUrl;img.alt=p.caption||"Фото";
+img.loading="lazy";img.onclick=()=>openPhoto(urlData.signedUrl,p.caption);
+let caption=document.createElement("p");caption.textContent=p.caption||"♡";
+frame.appendChild(img);frame.appendChild(caption);wall.appendChild(frame);
+}
+}
+if(!wall.children.length)wall.innerHTML='<div class="empty-wall">Не удалось загрузить снимки.</div>';
+}
+}
+}finally{isRefreshing=false}
+}
+
+async function uploadPhoto(){
+let file=el("photoFile").files[0],caption=el("caption").value.trim(),out=el("photoMessage");
+if(!file){out.textContent="Сначала выбери фотографию.";return}
+if(!member||!world)return;
+if(file.size>10*1024*1024){out.textContent="Файл больше 10 МБ. Выбери фото поменьше.";return}
+el("uploadButton").disabled=true;out.textContent="Загружаем фотографию...";
+let safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+let path=world.id+"/"+member.id+"/"+Date.now()+"_"+safe;
+let {error:up}=await db.storage.from("duo-photos").upload(path,file,{contentType:file.type,upsert:false});
+if(up){out.textContent="Ошибка загрузки: "+up.message;el("uploadButton").disabled=false;return}
+let {error:ins}=await db.from("photos").insert({world_id:world.id,member_id:member.id,storage_path:path,caption});
+if(ins){out.textContent="Фото загружено, но запись не создана: "+ins.message;el("uploadButton").disabled=false;return}
+out.textContent="Фотография появилась на общей стене! ♡";
+el("photoFile").value="";el("caption").value="";el("uploadButton").disabled=false;
+await refreshWorld();
+}
+
+db.auth.getSession().then(({data,error})=>{
+if(error){el("loginMessage").textContent="Ошибка сессии: "+error.message;return}
+if(data.session)initialize(data.session.user);
+});
+db.auth.onAuthStateChange((event)=>{
+if(event==="SIGNED_OUT"){
+if(refreshTimer)clearInterval(refreshTimer);
+if(animationFrame)cancelAnimationFrame(animationFrame);
+el("game").classList.add("hidden");el("login").classList.remove("hidden");
+el("status").textContent="● OFFLINE";
+}
 });
 </script>
 </body>
 </html>
-
