@@ -55,6 +55,66 @@ input{width:100%;padding:12px;margin:6px 0;background:#171e26;border:1px solid #
 .photo-modal button{width:100%;margin-top:12px}
 .modal-inner{width:100%;max-width:450px}
 @media(min-width:520px){.app{padding:18px}.scene-wrap{max-width:480px;margin-left:auto;margin-right:auto}}
+
+/* DUO//OS VISUAL UPGRADE */
+body{
+ background:radial-gradient(ellipse at 50% -15%,#34434a 0%,#1b2429 38%,#101519 100%);
+ color:#f6eee0;
+}
+.app{max-width:600px;padding:15px 14px 30px}
+header{padding:10px 4px 14px}
+.logo{font-size:25px;letter-spacing:3px;color:#f4e4c8;text-shadow:0 2px 0 #765b48,0 0 22px #d6b98a55}
+.status{padding:7px 10px;border:1px solid #53675b;border-radius:20px;background:#1b2b25;font-size:9px;letter-spacing:1px;box-shadow:inset 0 0 12px #9bc59b18}
+.panel,.counter{
+ position:relative;overflow:hidden;margin-top:14px;padding:16px;
+ background:linear-gradient(145deg,#29343aee,#1c262cee);
+ border:1px solid #59665f;border-radius:17px;
+ box-shadow:0 8px 22px #080d0e55,inset 0 1px #ffffff12;
+}
+.panel:before,.counter:before{content:"";position:absolute;inset:0 0 auto;height:2px;background:linear-gradient(90deg,transparent,#d8c49b88,#a9c5a488,transparent);pointer-events:none}
+.counter{padding:17px 18px;background:linear-gradient(130deg,#34463c,#263a36 55%,#28333b)}
+.days{font-size:34px;color:#f0d7a4;text-shadow:0 0 18px #f0d7a455}
+.scene-wrap{
+ margin-top:16px;border:5px solid #53635a;border-radius:17px;
+ box-shadow:0 0 0 2px #1a211f,0 13px 30px #080d0e88,0 0 35px #8eaf8c20;
+ background:#283c37;isolation:isolate;
+}
+.scene-wrap:after{content:"";position:absolute;inset:0;border:1px solid #ffffff25;border-radius:11px;pointer-events:none;box-shadow:inset 0 0 30px #111b1b66}
+canvas{width:100%;filter:saturate(1.12) contrast(1.035)}
+.scene-hint{bottom:9px;padding:7px 8px;width:max-content;max-width:90%;left:50%;right:auto;transform:translateX(-50%);border:1px solid #ffffff25;border-radius:20px;background:#17231fc9;color:#f7ecd5;font-size:9px;backdrop-filter:blur(5px);text-shadow:none;box-shadow:0 3px 12px #0005}
+.location-tabs{gap:7px;margin-top:13px}
+button{cursor:pointer;transition:transform .16s,background .2s,border-color .2s,box-shadow .2s}
+button:hover{border-color:#b4c6a9;box-shadow:0 3px 12px #0003}
+.location-tabs button{border-radius:11px;background:linear-gradient(180deg,#39464a,#29363b);border-color:#586b68;color:#e7e1d3;min-height:43px}
+.location-tabs button.active{background:linear-gradient(180deg,#a4b99a,#718d78);border-color:#d4e0b8;color:#18251d;box-shadow:0 3px 0 #435c49,0 0 18px #a9c69b33}
+.panel-title{font-size:10px;letter-spacing:1.5px;color:#e1cda8;margin-bottom:13px}
+.actions{gap:9px}
+.actions button{background:linear-gradient(145deg,#3b4b4b,#29383a);border:1px solid #66776c;border-radius:12px;padding:13px 8px;color:#f4e8d1;box-shadow:inset 0 1px #ffffff12}
+.actions button:active{background:#657e6c}
+input{background:#131d20;border:1px solid #4d615d;border-radius:11px;color:#fff4df}
+input:focus{outline:none;border-color:#c1c99b;box-shadow:0 0 0 3px #a9c69b22}
+.primary{background:linear-gradient(135deg,#a5b994,#66846e);color:#152019;font-weight:900;letter-spacing:1px;border-radius:11px;box-shadow:0 4px 0 #405b48}
+.primary:active{transform:translateY(2px);box-shadow:0 2px 0 #405b48}
+.message{background:linear-gradient(110deg,#182522,#202c2b);border:1px solid #465a50;border-radius:11px;color:#e5d6b7;line-height:1.65}
+.event{padding:11px 8px;border-bottom:1px solid #ffffff12;color:#e6d7b8}
+.event:first-letter{color:#d7b783}
+.wall-grid{gap:10px;max-height:360px;padding:5px 2px}
+.frame{background:linear-gradient(145deg,#9b7956,#654d3c);border:3px solid #c7a779;border-radius:7px;box-shadow:0 5px 12px #080d0e77, inset 0 0 0 1px #f5d9a333;transition:transform .2s,box-shadow .2s}
+.frame:hover{transform:translateY(-3px) rotate(-1deg);box-shadow:0 9px 18px #080d0e88}
+.frame img{height:94px;border:1px solid #443a30}
+.frame p{font-size:8px;line-height:1.4}
+.trash-photo{box-shadow:0 2px 8px #0008}
+.empty-wall{padding:25px 10px;color:#d2c4a8}
+.photo-modal{backdrop-filter:blur(10px)}
+.photo-modal img{box-shadow:0 15px 50px #000b}
+.footer{letter-spacing:2px;color:#829187;margin:22px}
+.legend{justify-content:center;gap:18px;color:#c5c6b7}
+.legend .dot{box-shadow:0 0 8px currentColor}
+#login{margin-top:22px}
+#login .panel-title{font-size:12px}
+#memberInfo{line-height:1.7;color:#d9c9a8}
+@media(min-width:520px){.app{padding:20px}.scene-wrap{max-width:500px}}
+
 </style>
 </head>
 <body>
@@ -315,40 +375,73 @@ if(type==="rabbit")rabbit(x,y,phase);else bear(x,y,phase);
 function drawAtmosphere(){
 const t=performance.now()/1000;
 if(locationNow==="lake"){
-for(let i=0;i<7;i++){
-const x=(i*53+((t*13+i*19)%48))%330+15;
-const y=145+i*25+Math.sin(t*1.3+i)*3;
-rect(x,y,10,2,"#c9e6d5");
-}
+ for(let i=0;i<10;i++){
+  const x=(i*41+((t*17+i*19)%55))%330+15;
+  const y=135+i*19+Math.sin(t*1.3+i)*4;
+  rect(x,y,7+(i%3)*3,1,"#d8eee0");
+  if(i%3===0)rect(x+5,y-2,2,1,"#f4e8c5");
+ }
+ // Moon glow and drifting night motes
+ ctx.globalAlpha=.12+.04*Math.sin(t);
+ const moon=ctx.createRadialGradient(284,47,3,284,47,55);
+ moon.addColorStop(0,"#fff1c8");moon.addColorStop(1,"transparent");
+ ctx.fillStyle=moon;ctx.fillRect(225,0,120,110);ctx.globalAlpha=1;
 }else if(locationNow==="forest"||locationNow==="village"){
-for(let i=0;i<9;i++){
-const x=(i*47+Math.sin(t*.7+i)*13+360)%350+4;
-const y=100+(i*31)%210+Math.cos(t+i)*5;
-if(Math.sin(t*2+i)>.15){rect(x,y,3,3,"#f7e6a3");rect(x-1,y-1,5,1,"#e8d99a")}
-}
+ for(let i=0;i<13;i++){
+  const x=(i*37+Math.sin(t*.7+i)*16+360)%350+4;
+  const y=90+(i*29)%220+Math.cos(t+i)*7;
+  const glow=.35+.55*(.5+.5*Math.sin(t*2.2+i));
+  ctx.globalAlpha=glow;
+  rect(x-2,y-2,7,7,"#d7c77f");rect(x,y,3,3,"#fff0ad");
+ }
+ ctx.globalAlpha=1;
 }
 if(locationNow==="home"){
-const pulse=Math.sin(t*1.5)*1.5;
-rect(171,205,2,2,"#f4d18c");rect(172,203+pulse,1,2,"#ffe7a9");
+ const pulse=Math.sin(t*1.5)*1.5;
+ const glow=ctx.createRadialGradient(172,207,1,172,207,48);
+ glow.addColorStop(0,"#ffd78b55");glow.addColorStop(1,"transparent");
+ ctx.fillStyle=glow;ctx.fillRect(120,155,105,105);
+ rect(171,205,2,2,"#f4d18c");rect(172,203+pulse,1,2,"#ffe7a9");
 }
+// A soft vignette gives the pixel scene depth without hiding its details.
+const vignette=ctx.createRadialGradient(180,205,105,180,205,260);
+vignette.addColorStop(0,"#00000000");vignette.addColorStop(1,"#10191855");
+ctx.fillStyle=vignette;ctx.fillRect(0,0,360,420);
+// Floating pollen / magical dust
+for(let i=0;i<12;i++){
+ const x=(i*31+Math.sin(t*.45+i*1.7)*10+360)%360;
+ const y=(390-((t*8+i*37)%410));
+ ctx.globalAlpha=.22+.25*(.5+.5*Math.sin(t+i));
+ rect(x,y,2,2,locationNow==="lake"?"#e2f0db":"#f4dfae");
+}
+ctx.globalAlpha=1;
 }
 function drawWorld(){
 drawGround();drawEvents();drawAtmosphere();
 let c=own(),other=otherType();
+function shadow(x,y,w=42){
+ ctx.globalAlpha=.24;ctx.fillStyle="#101b18";ctx.beginPath();ctx.ellipse(x+22,y+72,w/2,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+}
 if(otherMember&&remote.location===locationNow){
-drawCharacter(other,remote.x,remote.y,performance.now()/180);
-txt(otherMember.nickname||"A",remote.x,remote.y-25,9,"#fff");
+ shadow(remote.x,remote.y);
+ drawCharacter(other,remote.x,remote.y,performance.now()/180);
+ // Small illuminated name tag
+ rect(remote.x-5,remote.y-38,53,13,"#17241fd9");
+ txt(otherMember.nickname||"ЛИКУСЯ",remote.x-2,remote.y-29,7,"#fff0d7");
 }
+shadow(c.x,c.y);
 drawCharacter(ownType(),c.x,c.y,c.phase);
-txt(member?.nickname||"D",c.x,c.y-25,9,"#fff");
+rect(c.x-5,c.y-38,53,13,"#17241fd9");
+txt(member?.nickname||"ДИМКА",c.x-2,c.y-29,7,"#fff0d7");
 if(Date.now()<hugUntil){
-let t=(Date.now()-hugStart)/110;
-let hx=c.x+16,hy=c.y-45-Math.abs(Math.sin(t))*7;
-txt("♡",hx,hy,19,"#fff0d0");
-txt("♥",hx-12,hy-13,12,"#f2a6b0");
-if(otherMember&&remote.location===locationNow)txt("♡",remote.x+12,remote.y-45-Math.abs(Math.sin(t))*7,19,"#fff0d0");
+ let t=(Date.now()-hugStart)/110;
+ let hx=c.x+16,hy=c.y-49-Math.abs(Math.sin(t))*8;
+ txt("♡",hx,hy,19,"#fff0d0");txt("♥",hx-12,hy-13,12,"#f2a6b0");
+ if(otherMember&&remote.location===locationNow)txt("♡",remote.x+12,remote.y-49-Math.abs(Math.sin(t))*8,19,"#fff0d0");
 }
-txt(names[locationNow].toUpperCase(),12,18,10,"#fff4d8");
+ // Scene title plaque
+ rect(9,8,105,18,"#182722bb");rect(9,8,2,18,"#e2c99a");
+ txt("✦ "+names[locationNow].toUpperCase(),16,20,9,"#fff1d2");
 }
 function tick(){
 let c=own();
