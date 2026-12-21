@@ -54,6 +54,16 @@ input{width:100%;padding:12px;margin:6px 0;background:#171e26;border:1px solid #
 .photo-modal p{text-align:center;color:#f1dfbd;font-size:12px}
 .photo-modal button{width:100%;margin-top:12px}
 .modal-inner{width:100%;max-width:450px}
+.letter-modal{position:fixed;inset:0;z-index:30;background:#080d0de8;backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:22px}
+.letter-paper{width:100%;max-width:390px;position:relative;padding:28px 23px 24px;background:linear-gradient(145deg,#f5e8c9,#dfc99e);color:#594638;border:1px solid #fff1d2;border-radius:4px;box-shadow:0 20px 70px #000b,inset 0 0 0 5px #b89a6b55;font-family:Georgia,serif}
+.letter-paper:before{content:"";position:absolute;inset:12px;border:1px solid #a98b6355;pointer-events:none}
+.letter-stamp{position:absolute;right:25px;top:22px;width:34px;height:40px;display:grid;place-items:center;background:#b76f70;color:#fff0d9;border:2px dashed #f2d5b8;font-size:17px}
+.letter-paper h2{font-size:20px;margin:0 45px 18px 0;color:#755440}
+.letter-paper p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;font-size:15px;min-height:90px;margin:0 0 20px}
+.letter-meta{font:10px ui-monospace,monospace;color:#8a7057;letter-spacing:1px}
+.letter-close{width:100%;margin-top:20px;background:#715b49;border-color:#a88c6a;color:#fff0d9}
+.event.letter-event{padding:11px 12px;margin:7px 0;border:1px solid #8e765d66;border-radius:10px;background:linear-gradient(120deg,#3b342c,#292b29);cursor:pointer}
+.event.flower-event{padding:10px 12px;margin:7px 0;border:1px solid #9c7d7566;border-radius:10px;background:linear-gradient(120deg,#3c3036,#292b29)}
 @media(min-width:520px){.app{padding:18px}.scene-wrap{max-width:480px;margin-left:auto;margin-right:auto}}
 
 /* DUO//OS VISUAL UPGRADE */
@@ -211,6 +221,15 @@ button:focus-visible{outline:2px solid #e8d6a9;outline-offset:3px}
 <div class="footer">DUO//OS · TWO SOULS · ONE WORLD</div>
 </div>
 
+<div id="letterModal" class="letter-modal hidden" onclick="closeLetter()">
+<div class="letter-paper" onclick="event.stopPropagation()">
+<div class="letter-stamp">♡</div>
+<h2>Письмо для тебя</h2>
+<p id="letterBody"></p>
+<div class="letter-meta" id="letterMeta"></div>
+<button class="letter-close" onclick="closeLetter()">СЛОЖИТЬ ПИСЬМО ♡</button>
+</div>
+</div>
 <div id="photoModal" class="photo-modal hidden" onclick="closePhoto()">
 <div class="modal-inner" onclick="event.stopPropagation()">
 <img id="largePhoto" src="" alt="Наша фотография">
@@ -255,26 +274,51 @@ function ownType(){return member?.character_type==="rabbit"?"rabbit":"bear"}
 function otherType(){return ownType()==="bear"?"rabbit":"bear"}
 
 function tree(x,y,s=1){
-rect(x+12*s,y+25*s,9*s,25*s,"#76563e");
-rect(x,y+8*s,34*s,27*s,"#41694b");
-rect(x+5*s,y,26*s,28*s,"#648b5d");
-rect(x+9*s,y+5*s,8*s,8*s,"#91ad72");
-rect(x+22*s,y+13*s,6*s,5*s,"#789d6a");
+ // Layered canopy, trunk bark and lit leaf clusters.
+ rect(x+12*s,y+23*s,10*s,30*s,"#684832");
+ rect(x+15*s,y+25*s,3*s,26*s,"#9a7049");
+ rect(x+4*s,y+33*s,5*s,14*s,"#76543b");
+ rect(x+24*s,y+31*s,5*s,15*s,"#76543b");
+ rect(x-2*s,y+11*s,38*s,28*s,"#315943");
+ rect(x+2*s,y+4*s,32*s,31*s,"#426e4e");
+ rect(x+7*s,y-2*s,25*s,27*s,"#668d5b");
+ rect(x+10*s,y+4*s,15*s,18*s,"#789e65");
+ rect(x+3*s,y+15*s,12*s,12*s,"#527c50");
+ rect(x+24*s,y+13*s,10*s,12*s,"#52784c");
+ rect(x+10*s,y+2*s,7*s,5*s,"#a4b77a");
+ rect(x+23*s,y+8*s,6*s,4*s,"#9db477");
+ rect(x+4*s,y+22*s,5*s,3*s,"#8eaa6b");
+ rect(x+28*s,y+25*s,4*s,3*s,"#365c43");
 }
 function flower(x,y,c="#e9b5b1"){
-rect(x,y+5,3,8,"#47764c");rect(x-3,y+1,9,4,c);rect(x,y-2,3,4,"#fff0c8");
+ // Stem, leaves, layered petals and a warm pollen centre.
+ rect(x,y+5,2,10,"#426d49");rect(x-4,y+9,5,2,"#5d8956");rect(x+1,y+11,5,2,"#6e995c");
+ rect(x-4,y+1,4,4,c);rect(x+3,y+1,4,4,c);rect(x-1,y-3,5,4,c);
+ rect(x-1,y+3,5,4,c);rect(x-1,y+1,4,3,"#f8d98b");rect(x,y+1,2,2,"#fff1c8");
 }
 function house(){
-rect(83,145,165,112,"#cbb28a");
-rect(72,133,187,19,"#805b4d");
-rect(91,112,150,22,"#765147");
-rect(110,93,110,20,"#765147");
-rect(133,72,65,21,"#765147");
-rect(145,198,38,59,"#785742");
-rect(103,170,28,28,"#83a8a0");rect(200,170,28,28,"#83a8a0");
-rect(115,170,4,28,"#f1dfbd");rect(103,182,28,4,"#f1dfbd");
-rect(211,170,4,28,"#f1dfbd");rect(200,182,28,4,"#f1dfbd");
-rect(149,211,4,4,"#e7c783");
+ // Stone foundation and plaster walls.
+ rect(79,143,173,116,"#795c49");rect(83,145,165,108,"#d4bd91");
+ rect(86,148,159,100,"#cbb28a");rect(88,151,154,5,"#e4d1aa");
+ for(let i=0;i<5;i++){rect(88+i*31,239,20,3,"#b19b77");rect(96+i*29,147,8,2,"#e1cfaa")}
+ // Roof with gable, eaves, shingles and ridge highlight.
+ rect(72,133,187,19,"#5d4038");rect(76,127,179,12,"#805b4d");
+ rect(91,112,150,20,"#704a42");rect(95,107,142,8,"#946454");
+ rect(110,93,110,20,"#765147");rect(115,88,100,8,"#a06c58");
+ rect(133,72,65,21,"#765147");rect(139,68,54,8,"#9c6a55");
+ for(let i=0;i<9;i++){rect(82+i*19,133,9,3,i%2?"#a97860":"#bb886a");rect(99+i*15,115,8,3,i%2?"#a97860":"#bb886a")}
+ rect(72,148,187,4,"#ead2a3");
+ // Door, inset windows, reflections and flower boxes.
+ rect(141,194,44,65,"#5f4437");rect(145,198,36,61,"#926b4d");
+ rect(149,202,27,54,"#a9805d");rect(151,205,23,2,"#d5b38a");
+ rect(169,225,3,3,"#f0d18a");rect(169,226,1,1,"#fff2c2");
+ for(const wx of [101,200]){
+  rect(wx-3,167,34,34,"#755344");rect(wx,170,28,28,"#8db4ae");
+  rect(wx+3,173,22,22,"#a9d0c4");rect(wx+12,170,4,28,"#f2dfb9");
+  rect(wx,182,28,4,"#f2dfb9");rect(wx+3,173,6,5,"#d8eee0");
+  rect(wx-2,201,32,4,"#79543f");rect(wx+1,198,26,3,"#b98b61");
+ }
+ rect(134,259,59,4,"#806047");rect(145,263,38,3,"#5c4538");
 }
 function bear(x,y,p=0){
  const b=Math.sin(p)*1.6, sway=Math.sin(p*.5)*.8;
@@ -389,6 +433,7 @@ let x=15+i*44,y=270+(i%3)*22;
 if(locationNow!=="home")flower(x,y,i%2?"#e8b3b0":"#f2d88c");
 }
 }
+function tickTime(){return performance.now()}
 function drawEvents(){
 const now=Date.now(),DAY=86400000;
 for(const e of eventsCache.slice().reverse()){
@@ -397,18 +442,109 @@ if(d.location!==locationNow)continue;
 if(e.event_type==="flower"&&Number.isFinite(Number(d.x))){
 const age=Math.max(0,now-new Date(e.created_at).getTime());
 if(!Number.isFinite(age)||age>=3*DAY)continue;
-const wilted=age>=2*DAY;
-flower(Number(d.x),Number(d.y),wilted?"#a99a82":"#e8b3b0");
-if(wilted){rect(Number(d.x)+1,Number(d.y)+5,2,4,"#9a805d");rect(Number(d.x)-2,Number(d.y)+7,4,2,"#8a795f")}
+const wilted=age>=2*DAY,x=Number(d.x),y=Number(d.y),bloom=Math.min(1,age/900);
+const pulse=1+Math.sin(tickTime()/260+Number(e.id?.slice(-2)||0))*0.08;
+ctx.globalAlpha=wilted?.65:1;
+flower(x,y,wilted?"#b4a18c":"#e8a9bd");
+rect(x-4,y-5,4,3,wilted?"#b49a86":"#f4c8d7");rect(x+3,y-5,4,3,wilted?"#b49a86":"#f4c8d7");
+rect(x-1,y-1,4,3,wilted?"#aa9274":"#ffe6a5");
+rect(x+5,y+8,7,2,"#47764c");
+if(!wilted){ctx.globalAlpha=.55+.35*Math.sin(Date.now()/330);rect(x-5,y-8,2,2,"#fff0c8");rect(x+7,y-3,2,2,"#fff0c8")}
+ctx.globalAlpha=1;
 }
 if(e.event_type==="letter"){
-rect(Number(d.x)||285,Number(d.y)||340,13,9,"#f1dfb6");
-rect((Number(d.x)||285)+5,(Number(d.y)||340)+3,3,3,"#bd8975");
+const lx=Number(d.x)||285,ly=Number(d.y)||340;
+rect(lx-2,ly+8,16,3,"#604936");rect(lx,ly,13,9,"#d8c49c");
+rect(lx+1,ly+1,11,7,"#f8e9c8");rect(lx+2,ly+2,9,5,"#d8c49c");
+rect(lx+5,ly+3,4,3,"#b96e75");rect(lx+6,ly+4,2,2,"#f5d6bd");
+rect(lx+4,ly-3,5,3,"#c58a72");
 }
 if(e.event_type==="camp"&&locationNow==="village"){
 rect(283,325,8,16,"#d98c52");rect(285,313,6,16,"#f3d28b");
 }
 }
+}
+function drawLocationObjects(){
+ const t=performance.now()/1000;
+ if(locationNow==="village"){
+  // A more dimensional shop, tiled roof, awning, display and sign.
+  rect(34,148,57,47,"#5b4437");rect(39,151,47,40,"#b88d65");
+  rect(36,145,53,8,"#493832");rect(40,140,45,6,"#a7795b");
+  rect(42,153,41,4,"#e2c99b");rect(42,184,41,5,"#78533d");
+  for(let i=0;i<3;i++){rect(44+i*14,159,10,14,"#71958c");rect(46+i*14,161,6,10,"#a9c7b5");rect(49+i*14,159,2,14,"#e6d4ad")}
+  rect(44,175,38,4,"#654b3d");rect(48,177,7,5,"#c69b70");rect(64,177,7,5,"#c69b70");
+  rect(49,135,31,5,"#e2c99b");rect(53,130,23,5,"#76513e");txt("SHOP",54,134,6,"#fff0c9");
+  // Winding path gets edge stones and grass seams.
+  for(let i=0;i<9;i++){let x=145+(i%2)*18+(i>4?8:0),y=235+i*19;rect(x,y,10,5,"#b39a73");rect(x+1,y,6,1,"#e6d4ad");}
+  // Bench, lantern and fence receive wood grain and metal caps.
+  rect(10,385,115,7,"#614a39");rect(14,378,106,5,"#98724f");
+  for(let i=0;i<4;i++){rect(17+i*29,378,4,15,"#76563e");rect(17+i*29,377,4,2,"#c09a6b")}
+  rect(269,337,39,7,"#604735");rect(273,334,31,4,"#a47b51");
+  rect(281,315,12,23,"#78533c");rect(284,309,7,17,"#e4a75d");rect(286,305,3,12,"#fff0b5");
+  // Window flower boxes and scattered cobbles.
+  for(let i=0;i<4;i++){rect(103+i*8,203,5,3,"#54784c");rect(105+i*8,199,3,4,i%2?"#e8b3b0":"#f2d88c")}
+  for(let i=0;i<7;i++){let x=15+i*47,y=270+(i%3)*17;rect(x,y,7,3,"#b8a47f");rect(x+1,y,3,1,"#e4d5b7")}
+ }else if(locationNow==="home"){
+  // Warm timber framing, ceiling beams and a richly furnished living room.
+  rect(24,43,312,9,"#795b43");rect(29,51,7,310,"#9b7956");rect(324,51,7,310,"#9b7956");
+  rect(40,61,280,5,"#b18b67");rect(40,190,280,5,"#b18b67");
+  for(let i=0;i<5;i++){rect(43+i*67,53,3,137,"#b38b63");rect(45+i*67,53,1,137,"#d5b18a")}
+  // Window panes with sky reflection and curtains.
+  rect(47,68,63,78,"#72553f");rect(51,72,55,70,"#8db5a8");rect(54,75,49,64,"#a9cfc0");
+  rect(54,103,49,3,"#f0dfbd");rect(77,73,3,67,"#f0dfbd");
+  rect(49,68,8,80,"#c28f70");rect(102,68,8,80,"#c28f70");
+  rect(56,78,17,20,"#c5e0cb");rect(82,78,18,20,"#c5e0cb");
+  // Bookshelf with books, carved side panels.
+  rect(244,74,67,104,"#684b38");rect(249,79,57,94,"#a77b54");
+  for(let row=0;row<3;row++){rect(250,102+row*29,55,3,"#684b38");for(let j=0;j<5;j++){let h=12+(j%3)*4;rect(253+j*10,100+row*29-h,7,h,["#a75e57","#66846c","#c69a62","#78939b","#805f86"][j]);rect(254+j*10,101+row*29-h,2,h-2,"#ffffff33")}}
+  // Sofa, cushions, seams and low table.
+  rect(65,278,91,53,"#80584d");rect(70,269,81,18,"#b77c6d");rect(72,286,77,39,"#a86e61");
+  rect(78,289,27,27,"#d2a08a");rect(112,289,27,27,"#d2a08a");rect(105,288,5,28,"#80584d");
+  rect(83,321,7,12,"#604735");rect(139,321,7,12,"#604735");
+  rect(169,293,69,9,"#79583e");rect(176,302,5,23,"#654936");rect(226,302,5,23,"#654936");
+  rect(179,287,18,6,"#d4bd91");rect(203,286,17,7,"#a76c55");
+  // Rug weave and fireplace mantle.
+  rect(91,342,177,19,"#9d6659");rect(98,346,163,11,"#c18a78");
+  for(let i=0;i<8;i++){rect(104+i*20,349,2,5,"#e4b7a0")}
+  rect(142,207,76,6,"#674b39");rect(148,194,64,13,"#8c6246");
+  rect(155,198,50,5,"#c19a70");rect(162,185,35,12,"#59463b");
+  rect(169,189,21,7,"#e5a65f");
+  // Hanging framed picture.
+  rect(145,75,67,48,"#76543d");rect(150,80,57,38,"#e4d0a6");
+  rect(154,84,49,30,"#8ca58a");rect(158,100,40,10,"#5d795c");rect(174,87,9,15,"#d7b57b");
+ }else if(locationNow==="forest"){
+  // Foreground roots, layered trunks, fern beds and a woodland trail.
+  for(let i=0;i<6;i++){
+   let x=i*67-5,y=260+(i%2)*18;
+   rect(x+8,y,5,28,"#4c6947");rect(x+3,y+20,15,5,"#58784e");
+   rect(x+5,y+24,4,10,"#6c8454");rect(x+12,y+25,8,3,"#6c8454");
+  }
+  for(let i=0;i<5;i++){
+   let x=18+i*76,y=326+(i%2)*13;
+   rect(x,y+9,3,13,"#496d4a");rect(x-7,y+6,10,3,"#638b58");rect(x+2,y+2,11,3,"#7da06b");
+   rect(x-5,y,6,3,"#91ad75");rect(x+7,y+7,7,3,"#91ad75");
+  }
+  // Mushrooms, stones, a mossy stump and tiny glowing fungi.
+  for(let i=0;i<4;i++){let x=54+i*83,y=365+(i%2)*9;rect(x,y+5,4,9,"#e5d7bd");rect(x-4,y+1,12,5,i%2?"#b76f69":"#c89b68");rect(x-1,y+2,3,2,"#f4dfb9");rect(x+7,y+10,7,3,"#8b9870")}
+  rect(280,330,31,12,"#624a39");rect(284,321,23,12,"#876449");rect(287,324,15,4,"#b48b60");
+  for(let i=0;i<5;i++){let x=14+i*71;ctx.globalAlpha=.5+.3*Math.sin(t*2+i);rect(x,235+(i%2)*27,3,3,"#e9d99b");ctx.globalAlpha=1}
+  // Layered stepping stones lead into the deeper woods.
+  for(let i=0;i<7;i++){let x=150+(i%2)*16,y=390-i*21;rect(x,y,12,5,"#78816a");rect(x+2,y,7,2,"#a0a184")}
+ }else if(locationNow==="lake"){
+  // Shoreline pebbles, reeds, water reflections and a crafted pier.
+  for(let i=0;i<14;i++){let x=8+i*26,y=337+(i%3)*8;rect(x,y,9,3,"#9caa8c");rect(x+1,y,5,1,"#d3d5b0")}
+  for(let i=0;i<8;i++){let x=12+i*44,y=270+(i%3)*13;rect(x,y,2,22,"#547c59");rect(x+3,y+4,2,17,"#709568");rect(x-2,y+9,5,3,"#8ca96d");rect(x+3,y+12,6,3,"#a4b77a")}
+  // Water lily blossoms and ripples.
+  for(let i=0;i<4;i++){let x=45+i*83+Math.sin(t*.4+i)*4,y=248+(i%2)*22;rect(x,y,18,4,"#477c68");rect(x+5,y-3,8,4,"#78a58a");rect(x+7,y-5,4,3,"#e6b8bd");rect(x+8,y-7,2,3,"#fff0d5")}
+  // Pier planks, nail heads, posts and rope.
+  rect(236,296,91,10,"#684a37");rect(241,298,81,5,"#a27a50");
+  for(let i=0;i<6;i++){rect(244+i*13,297,2,8,"#d1a878");rect(248+i*13,299,2,2,"#574337")}
+  rect(245,304,6,27,"#614632");rect(313,304,6,27,"#614632");
+  rect(245,305,6,3,"#bb9160");rect(313,305,6,3,"#bb9160");
+  rect(250,286,3,12,"#77543b");rect(312,286,3,12,"#77543b");rect(250,285,65,2,"#c3a078");
+  // Lantern housing and glass.
+  rect(308,270,16,5,"#674a36");rect(311,260,10,12,"#98704a");rect(313,263,6,7,"#ffe2a0");rect(314,264,3,5,"#fff5cf");
+ }
 }
 function drawCharacter(type,x,y,phase){
 if(type==="rabbit")rabbit(x,y,phase);else bear(x,y,phase);
@@ -593,7 +729,7 @@ function drawSceneDetails(){
  }
 }
 function drawWorld(){
-drawGround();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();
+drawGround();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();drawLocationObjects();
 const skyLabel=drawSkyCycle(),weatherLabel=drawWeather();
 let c=own(),other=otherType();
 function shadow(x,y,w=42){
@@ -738,20 +874,51 @@ async function act(type){
 if(!member||!world)return;
 let c=own();
 if(type==="camp"){
-if(locationNow!=="village")await changeLocation("village");
-c.tx=290;c.ty=320;
+ if(locationNow!=="village")await changeLocation("village");
+ c.tx=290;c.ty=320;
 }
 if(type==="hug"){
-if(!otherMember){say("Второй персонаж ещё не подключился.");return}
-if(remote.location!==locationNow){say("Сначала встретьтесь в одной локации. ♡");return}
-hugStart=Date.now();hugUntil=hugStart+5000;hugPair=true;
-c.tx=clamp(remote.x-43,30,300);c.ty=remote.y;
+ if(!otherMember){say("Второй персонаж ещё не подключился.");return}
+ if(remote.location!==locationNow){say("Сначала встретьтесь в одной локации. ♡");return}
+ hugStart=Date.now();hugUntil=hugStart+5000;hugPair=true;
+ c.tx=clamp(remote.x-43,30,300);c.ty=remote.y;
 }
-let data={message:messages[type],by:member.nickname,location:locationNow,x:c.x+15,y:c.y+65};
+let message=messages[type]||"";
+if(type==="flower"){
+ if(!otherMember){say("Пусть второй персонаж сначала войдёт в наш мир. ♡");return}
+ if(remote.location!==locationNow){say("Сначала встретьтесь в одной локации, чтобы вручить цветок. ♡");return}
+ const fx=clamp((c.x+remote.x)/2+18,18,330),fy=clamp((c.y+remote.y)/2+58,245,380);
+ const data={message:member.nickname+" подарил(а) тебе цветок. ✿",by:member.nickname,location:locationNow,x:fx,y:fy,to:otherMember.nickname};
+ const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"flower",event_data:data});
+ if(error){say("Не удалось подарить цветок: "+error.message);return}
+ say("Ты подарил(а) "+(otherMember.nickname||"своему человеку")+" цветок. Он останется здесь на несколько дней. 🌷");
+ await refreshWorld();return;
+}
+if(type==="letter"){
+ const note=prompt("Напиши письмо своему человеку ♡\n\nМожно написать всё, что хочется сказать:");
+ if(note===null)return;
+ const clean=note.trim();
+ if(!clean){say("Письмо пока пустое. Напиши хотя бы пару слов ♡");return}
+ if(clean.length>700){say("Письмо получилось слишком длинным. Максимум 700 символов.");return}
+ message=clean;
+ const data={message:clean,by:member.nickname,location:locationNow,x:285,y:340,to:otherMember?.nickname||"тебе"};
+ const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"letter",event_data:data});
+ if(error){say("Не удалось отправить письмо: "+error.message);return}
+ say("Письмо отправлено. Надеюсь, оно согреет сердце. 💌");
+ openLetter({message:clean,by:member.nickname,created_at:new Date().toISOString()});
+ await refreshWorld();return;
+}
+let data={message,by:member.nickname,location:locationNow,x:c.x+15,y:c.y+65};
 let {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:type,event_data:data});
 if(error){say("Не удалось сохранить: "+error.message);return}
-say(messages[type]);await refreshWorld();
+say(message);await refreshWorld();
 }
+function openLetter(letter){
+ el("letterBody").textContent=letter?.message||"";
+ el("letterMeta").textContent=(letter?.by||"ТВОЙ ЧЕЛОВЕК").toUpperCase()+" · "+new Date(letter?.created_at||Date.now()).toLocaleDateString("ru-RU");
+ el("letterModal").classList.remove("hidden");
+}
+function closeLetter(){el("letterModal").classList.add("hidden")}
 
 function openPhoto(url,caption){
 el("largePhoto").src=url;el("largeCaption").textContent=caption||"♡";
@@ -784,8 +951,14 @@ return true;
 }).slice(0,10);
 if(!visible.length)container.textContent="Пока здесь тихо...";
 visible.forEach(e=>{
-let div=document.createElement("div");div.className="event";
-div.textContent=(e.event_data?.by||"Кто-то")+": "+(e.event_data?.message||e.event_type);
+let div=document.createElement("div");
+div.className="event"+(e.event_type==="letter"?" letter-event":e.event_type==="flower"?" flower-event":"");
+if(e.event_type==="letter"){
+ div.textContent="💌 "+(e.event_data?.by||"Кто-то")+" оставил(а) тебе письмо · нажми, чтобы прочитать";
+ div.onclick=()=>openLetter({...e.event_data,created_at:e.created_at});
+}else if(e.event_type==="flower"){
+ div.textContent="🌷 "+(e.event_data?.by||"Кто-то")+" подарил(а) цветок";
+}else div.textContent=(e.event_data?.by||"Кто-то")+": "+(e.event_data?.message||e.event_type);
 container.appendChild(div);
 });
 }
