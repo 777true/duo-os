@@ -148,6 +148,23 @@ button:focus-visible{outline:2px solid #e8d6a9;outline-offset:3px}
 @keyframes quest-enter{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
 @keyframes quest-complete{0%{transform:scale(.97);filter:brightness(1)}45%{transform:scale(1.025);filter:brightness(1.35)}100%{transform:scale(1);filter:brightness(1)}}
 @keyframes activity-pop{0%{transform:scale(.97);filter:brightness(.8)}60%{transform:scale(1.025);filter:brightness(1.25)}100%{transform:scale(1);filter:brightness(1)}}.activity-card{padding:13px;border:1px solid #657363;border-radius:13px;background:radial-gradient(ellipse at 100% 0%,#61765a44,transparent 55%),linear-gradient(140deg,#2c3b35,#202a2d)}.activity-top{display:flex;align-items:center;gap:10px;margin-bottom:8px}.activity-icon{font-size:25px}.activity-name{font-size:12px;color:#f1dfbf;font-weight:900}.activity-desc{font-size:10px;line-height:1.55;color:#b8c2b1;margin:7px 0 10px}.activity-card button{width:100%;background:linear-gradient(135deg,#a5b994,#66846e);color:#152019;border:0;font-weight:900}.collection-line{margin-top:9px;font-size:9px;color:#c5b99c;line-height:1.7}
+
+/* FINAL GAME FEEL PASS: tactile controls, clearer hierarchy, calm motion */
+.scene-wrap{border-color:#617365;box-shadow:0 0 0 1px #b6c8a522,0 16px 34px #050b0dbb,0 0 32px #9bbd8c20}
+.scene-action{gap:9px;padding:7px 9px 7px 12px;border-color:#e4d4ad99;background:linear-gradient(145deg,#263a32f2,#111d1bf2);box-shadow:0 5px 0 #0c1513aa,0 9px 22px #0009,inset 0 1px #ffffff22;transition:transform .2s,box-shadow .2s}
+.scene-action-status{font-size:9px;letter-spacing:.1px}
+.scene-action button{min-height:39px;border-radius:9px;background:linear-gradient(180deg,#c1d0a6,#829d79);border:1px solid #e1e8c1;color:#1b2b20;box-shadow:0 3px 0 #405b43,inset 0 1px #fff8;font-weight:900;letter-spacing:.35px;transition:transform .15s,filter .2s,box-shadow .2s}
+.scene-action button:not(:disabled):active{transform:translateY(2px);box-shadow:0 1px 0 #405b43;filter:brightness(.96)}
+.scene-action button:disabled{background:linear-gradient(180deg,#64776a,#45584d);border-color:#80907b;color:#e3e7d6;box-shadow:0 2px 0 #273a30}
+.location-tabs button{position:relative;overflow:hidden;font-weight:800;letter-spacing:.15px}
+.location-tabs button.active{box-shadow:0 3px 0 #435c49,0 0 20px #a9c69b44,inset 0 1px #fff7}
+.quest{box-shadow:inset 0 1px #ffffff0a,0 4px 12px #080d0e22}
+.quest.done{box-shadow:inset 0 1px #ffffff18,0 0 16px #a9c69b14}
+.activity-card{box-shadow:inset 0 1px #ffffff14,0 8px 18px #080d0e33}
+.event.letter-event,.event.flower-event{box-shadow:inset 0 1px #ffffff10,0 5px 14px #080d0e33}
+button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offset:3px}
+@media(max-width:390px){.app{padding:10px 9px 24px}.scene-action{max-width:calc(100% - 14px);gap:6px;padding:6px 7px}.scene-action-status{max-width:112px;font-size:8px}.scene-action button{min-width:104px;padding:9px 7px;font-size:9px}.location-tabs{gap:5px}.location-tabs button{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.counter,.location-tabs button.active{animation:none}}
 </style>
 </head>
 <body>
@@ -270,6 +287,7 @@ let currentUser=null,member=null,world=null,otherMember=null;
 let refreshTimer=null,animationFrame=null,isRefreshing=false;
 let locationNow="village",eventsCache=[],photoCache=[];
 let hugStart=0,hugUntil=0,lastHugId=null,remote={x:220,y:300,location:"village"};
+let footstepPuffs=[],lastFootstepStep=-1,rewardPop=null,lastFrameTime=0;
 let flowerGift=null,lastFlowerId=null,actionMotion=null;
 const canvas=document.getElementById("world"),ctx=canvas.getContext("2d");
 ctx.scale(2,2);
@@ -860,6 +878,7 @@ function drawSceneDetails(){
 }
 function drawWorld(){
 drawGround();drawScenicBackdrop();drawGroundDepth();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();drawLocationObjects();
+drawFootstepPuffs();
 const skyLabel=drawSkyCycle();drawNightLighting();const weatherLabel=drawWeather();
 let c=own(),other=otherType();
 function shadow(x,y,w=42){
@@ -885,7 +904,7 @@ shadow(ownPose.x,ownPose.y);
 if(hugging)drawHugCharacter(ownType(),ownPose.x,ownPose.y,c.phase,-1,hugElapsed);else drawCharacter(ownType(),ownPose.x,ownPose.y,c.phase);
 txt(member?.nickname||"ДИМКА",ownPose.x+2,ownPose.y-29,7,"#fff0d7");
 if(hugging)drawHugArms(ownPose,remotePose,hugElapsed);
-drawFlowerGift();drawActionMotion();drawFishingScene();
+drawFlowerGift();drawActionMotion();drawFishingScene();drawRewardPop();
 if(Date.now()<hugUntil){
  const elapsed=(Date.now()-hugStart)/1000, midX=otherMember&&remote.location===locationNow?(c.x+remote.x)/2:c.x+18;
  const midY=otherMember&&remote.location===locationNow?(c.y+remote.y)/2:c.y;
@@ -927,18 +946,37 @@ if(Date.now()<hugUntil){
   rect(332,13,5,9,"#e8b85f");rect(330,15,9,5,"#e8b85f");rect(333,11,3,2,"#fff0b5");rect(329,17,2,2,"#e8b85f");rect(339,17,2,2,"#e8b85f");
  }
 }
-function tick(){
-let c=own();
-if(c){
-let dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);
-if(d>1.2){c.x+=dx/d*1.6;c.y+=dy/d*1.6;c.phase+=.23}
-else{c.x=c.tx;c.y=c.ty;c.phase*=.85}
+function tick(now=performance.now()){
+ const dt=lastFrameTime?Math.min(.05,(now-lastFrameTime)/1000):1/60;lastFrameTime=now;
+ const c=own();
+ if(c){
+  const dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);
+  if(d>1.2){
+   const step=Math.min(d,96*dt);c.x+=dx/d*step;c.y+=dy/d*step;c.phase+=dt*13.8;
+   const footstep=Math.floor(c.phase/Math.PI);
+   if(footstep!==lastFootstepStep){lastFootstepStep=footstep;footstepPuffs.push({x:c.x+22,y:c.y+73,start:now});if(footstepPuffs.length>12)footstepPuffs.shift()}
+  }else{c.x=c.tx;c.y=c.ty;c.phase+=dt*1.15}
+ }
+ drawWorld();animationFrame=requestAnimationFrame(tick);
 }
-drawWorld();
-animationFrame=requestAnimationFrame(tick);
+function startAnimation(){if(animationFrame)cancelAnimationFrame(animationFrame);lastFrameTime=0;tick()}
+function drawFootstepPuffs(){
+ const now=performance.now();footstepPuffs=footstepPuffs.filter(p=>now-p.start<520);
+ for(const p of footstepPuffs){const age=(now-p.start)/520;ctx.globalAlpha=(1-age)*.34;rect(p.x-5-age*5,p.y+age*3,4,2,"#e8dfc4");rect(p.x+3+age*4,p.y-1+age*4,3,2,"#d8d0b6")}
+ ctx.globalAlpha=1;
 }
-function startAnimation(){if(animationFrame)cancelAnimationFrame(animationFrame);tick()}
+function drawRewardPop(){
+ if(!rewardPop)return;
+ const elapsed=(performance.now()-rewardPop.start)/1000,life=2.15;if(elapsed>=life){rewardPop=null;return}
+ const fade=Math.min(1,elapsed*5,(life-elapsed)*2),rise=elapsed*23,x=own().x+22,y=own().y-12-rise;
+ ctx.save();ctx.globalAlpha=fade;
+ const glow=ctx.createRadialGradient(x,y,1,x,y,32);glow.addColorStop(0,"#fff0c655");glow.addColorStop(1,"#fff0c600");ctx.fillStyle=glow;ctx.fillRect(x-34,y-35,68,58);
+ txt(rewardPop.emoji,x-7,y,17,"#fff1c8");txt(rewardPop.label,x-ctx.measureText(rewardPop.label).width/2,y+18,7,"#fff0d3");
+ for(let i=0;i<7;i++){const a=elapsed*4+i*Math.PI*2/7,r=15+elapsed*10;rect(x+Math.cos(a)*r,y-8+Math.sin(a)*r,2,2,i%2?"#ffe7a4":"#fff7d9")}
+ ctx.restore();
+}
 
+canvas.setAttribute("aria-label","Пиксельный мир нашей деревни. Нажми на землю, чтобы персонаж пошёл туда.");
 canvas.addEventListener("click",async ev=>{
 if(!member||!world)return;
 if(locationNow==="home"){
@@ -958,7 +996,7 @@ if(error)say("Ошибка движения: "+error.message);
 
 async function changeLocation(loc){
 if(!names[loc]||!member)return;
-locationNow=loc;
+locationNow=loc;footstepPuffs=[];lastFootstepStep=-1;rewardPop=null;
 renderActivity();
 document.querySelectorAll(".location-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.location===loc));
 let starts={village:[125,300],home:[160,320],forest:[130,300],lake:[145,300]};
@@ -986,7 +1024,7 @@ el("game").classList.add("hidden");el("login").classList.remove("hidden");
 el("status").textContent="● OFFLINE";
 }
 async function initialize(user){
-currentUser=user;el("loginMessage").textContent="Загружаем ваш мир...";
+currentUser=user;footstepPuffs=[];lastFootstepStep=-1;rewardPop=null;lastFrameTime=0;el("loginMessage").textContent="Загружаем ваш мир...";
 el("status").textContent="● CONNECTING";
 let {data:m,error:me}=await db.from("members").select("*").eq("user_id",user.id).maybeSingle();
 if(me||!m){el("loginMessage").textContent="Не удалось найти участника: "+(me?.message||"проверь настройки");await db.auth.signOut();return}
@@ -1117,6 +1155,7 @@ async function saveActivity(kind,reward,emoji){
  const data={kind,reward,emoji,by:member.nickname,location:locationNow,message:member.nickname+" "+reward.toLowerCase()+" "+emoji};
  const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"activity",event_data:data});
  if(error){say("Не удалось сохранить находку: "+error.message);return}
+ rewardPop={start:performance.now(),emoji,label:reward.toUpperCase()};
  say("Получено: "+reward+" "+emoji+" Это останется в вашей общей истории. ♡");await refreshWorld();
 }
 async function doActivity(){
