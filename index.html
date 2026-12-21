@@ -279,6 +279,10 @@ function tree(x,y,s=1){
  rect(x+15*s,y+25*s,3*s,26*s,"#9a7049");
  rect(x+4*s,y+33*s,5*s,14*s,"#76543b");
  rect(x+24*s,y+31*s,5*s,15*s,"#76543b");
+ // Roots overlap the ground line so the trunk is visibly planted.
+ rect(x+7*s,y+48*s,20*s,4*s,"#624631");
+ rect(x+3*s,y+49*s,8*s,3*s,"#76543b");
+ rect(x+24*s,y+49*s,9*s,3*s,"#76543b");
  rect(x-2*s,y+11*s,38*s,28*s,"#315943");
  rect(x+2*s,y+4*s,32*s,31*s,"#426e4e");
  rect(x+7*s,y-2*s,25*s,27*s,"#668d5b");
@@ -377,7 +381,7 @@ rect(0,0,360,420,p[0]);rect(0,210,360,210,p[1]);rect(0,300,360,120,p[2]);
 if(locationNow==="village"){
 rect(145,190,75,230,"#c5ad83");rect(158,190,48,230,"#ddc69b");
 house();
-tree(5,110,1);tree(285,115,1);tree(20,225,.9);tree(300,220,.9);
+tree(5,154,1);tree(285,158,1);tree(20,225,.9);tree(300,220,.9);
 for(let i=0;i<10;i++)flower(20+i*34,355+(i%3)*15,i%2?"#e8b3b0":"#f2d88c");
 rect(273,337,35,8,"#76583e");rect(285,318,8,21,"#d18b52");rect(288,307,5,17,"#ffe0a0");
 rect(275,370,45,5,"#76583e");
@@ -397,7 +401,8 @@ rect(152,285,54,89,"#a57d5a");
 txt("OUR HOME",137,242,11,"#76583f");
 rect(70,80,4,90,"#9a7957");rect(286,80,4,90,"#9a7957");
 }else if(locationNow==="forest"){
-for(let i=0;i<8;i++)tree(i*48-10,55+(i%2)*30,1.35);
+// Rear tree line is planted on the raised forest bank.
+for(let i=0;i<8;i++)tree(i*48-10,190+(i%2)*13,1.35);
 rect(0,285,360,20,"#769365");rect(0,310,360,110,"#52754e");
 rect(28,220,305,15,"#75956a");
 for(let i=0;i<16;i++)flower(10+i*22,350+(i%4)*12,i%2?"#e6b5b4":"#e7d58d");
@@ -408,7 +413,8 @@ txt("QUIET FOREST",115,395,10,"#f0e9ce");
 rect(24,105,312,245,"#477d88");rect(34,115,292,225,"#7db0ae");
 rect(45,150,270,4,"#b9d8c7");rect(65,205,225,4,"#c7dfd1");
 rect(80,255,190,3,"#b9d8c7");rect(0,340,360,80,"#668b65");
-tree(0,65,.95);tree(300,55,1);
+// Shoreline trees are rooted into the bank, not suspended over water.
+tree(0,276,.95);tree(300,272,1);
 rect(265,32,28,28,"#f1d89b");rect(271,38,16,16,"#f7e9bc");
 for(let i=0;i<8;i++)rect(45+i*39,300+(i%2)*12,12,3,"#d2e6d5");
 txt("MOONLIGHT LAKE",105,395,10,"#f0f0dc");
@@ -434,6 +440,54 @@ if(locationNow!=="home")flower(x,y,i%2?"#e8b3b0":"#f2d88c");
 }
 }
 function tickTime(){return performance.now()}
+function isNight(){const d=new Date(),h=d.getHours()+d.getMinutes()/60;return h>=20||h<5}
+function drawGroundDepth(){
+ if(locationNow==="village"){
+  for(let i=0;i<28;i++){const x=(i*47+13)%350,y=218+(i*31)%184;rect(x,y,5,2,i%3?"#78966b":"#91a879");rect(x+2,y-2,1,3,"#a8b77c")}
+  for(let i=0;i<12;i++){const x=139+(i%3)*15,y=250+i*13;rect(x-3,y+3,17,6,"#b49a74");rect(x,y+2,10,3,"#d4c09a")}
+  rect(0,407,360,13,"#526e4e");rect(0,407,360,2,"#8ba16e");
+ }else if(locationNow==="home"){
+  rect(29,354,302,23,"#72543e");
+  for(let i=0;i<8;i++){const y=356+i*3;rect(30,y,300,1,i%2?"#b18b67":"#987452");for(let j=0;j<5;j++)rect(42+j*57+(i%2)*12,y+1,13,1,"#806047")}
+  ctx.globalAlpha=.18;ctx.fillStyle="#33251e";ctx.beginPath();ctx.ellipse(177,352,93,9,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
+ }else if(locationNow==="forest"){
+  rect(0,279,360,141,"#456b4c");rect(0,294,360,126,"#52784f");
+  for(let i=0;i<34;i++){const x=(i*41+9)%355,y=294+(i*29)%119;rect(x,y,7,2,i%3?"#6f8d59":"#879c67");rect(x+2,y-2,3,2,"#a1ad70");if(i%4===0)rect(x+8,y+3,4,2,"#947b56")}
+  for(let i=0;i<7;i++){const x=i*58+8;rect(x,280,17,3,"#3d6046");rect(x+5,276,12,3,"#648453")}
+ }else if(locationNow==="lake"){
+  rect(0,329,360,12,"#648b69");rect(0,341,360,8,"#779a75");
+  for(let i=0;i<22;i++){const x=(i*53+7)%355,y=333+(i%4)*5;rect(x,y,7+(i%3)*2,3,i%2?"#a5ad91":"#c0b99a");rect(x+1,y,3,1,"#e0d5b5")}
+  for(let i=0;i<7;i++){const x=35+i*47;rect(x,160+i%2*37,18,1,"#a8d0c4")}
+ }
+}
+function drawNightLighting(){
+ if(!isNight())return;
+ const t=performance.now()/1000,pulse=.82+.12*Math.sin(t*2.1);
+ function glow(x,y,r){
+  const g=ctx.createRadialGradient(x,y,1,x,y,r);g.addColorStop(0,"#ffd98b88");g.addColorStop(.38,"#f6b85a35");g.addColorStop(1,"#f6b85a00");
+  ctx.fillStyle=g;ctx.fillRect(x-r,y-r,r*2,r*2);
+ }
+ function candle(x,y){
+  glow(x+3,y-7,22);rect(x,y,7,5,"#8c6847");rect(x+1,y-5,5,6,"#f0dfb8");
+  rect(x+3,y-9,2,5,"#ffbd62");rect(x+3,y-11+Math.sin(t*9+x),2,3,"#fff0b5");rect(x+2,y-5,1,2,"#fff4d2");
+ }
+ if(locationNow==="village"){
+  for(const x of [101,200]){glow(x+14,183,42);rect(x+3,173,22,22,"#e8b86f");rect(x+6,176,16,16,"#ffd98d");rect(x+13,173,3,22,"#f4dfb6");rect(x+3,183,22,3,"#f4dfb6")}
+  glow(62,169,30);rect(47,159,33,17,"#dca95e");rect(50,162,27,11,"#ffdb8d");candle(282,310);
+ }else if(locationNow==="home"){
+  glow(80,108,58);rect(56,94,49,39,"#e8b66d");rect(59,97,43,33,"#ffda91");rect(77,94,4,39,"#f5e1b9");rect(56,111,49,3,"#f5e1b9");
+  candle(229,236);candle(270,218);
+ }else if(locationNow==="forest"){
+  candle(291,319);candle(58,350);glow(293,322,35);
+ }else if(locationNow==="lake"){
+  candle(316,276);candle(49,332);glow(317,280,48);
+ }
+ ctx.globalAlpha=pulse;
+ if(locationNow==="village")rect(270,337,32,2,"#dcae68");
+ if(locationNow==="forest")rect(278,333,28,2,"#c9a36b");
+ if(locationNow==="lake")rect(300,309,27,2,"#d9b477");
+ ctx.globalAlpha=1;
+}
 function drawEvents(){
 const now=Date.now(),DAY=86400000;
 for(const e of eventsCache.slice().reverse()){
@@ -729,8 +783,8 @@ function drawSceneDetails(){
  }
 }
 function drawWorld(){
-drawGround();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();drawLocationObjects();
-const skyLabel=drawSkyCycle(),weatherLabel=drawWeather();
+drawGround();drawGroundDepth();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();drawLocationObjects();
+const skyLabel=drawSkyCycle();drawNightLighting();const weatherLabel=drawWeather();
 let c=own(),other=otherType();
 function shadow(x,y,w=42){
  ctx.globalAlpha=.24;ctx.fillStyle="#101b18";ctx.beginPath();ctx.ellipse(x+22,y+72,w/2,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
@@ -779,8 +833,13 @@ if(Date.now()<hugUntil){
  txt("✦ "+names[locationNow].toUpperCase(),16,20,9,"#fff1d2");
  rect(244,8,107,32,"#182722dd");rect(244,8,2,32,"#d9c49a");
  const weatherNames={clear:"✧ ЯСНО",rain:"☂ ДОЖДЬ",petals:"✿ ЛЕПЕСТКИ",snow:"❄ СНЕГ"};
- txt((skyLabel==="НОЧЬ"?"☾ ":skyLabel==="РАССВЕТ"?"☼ ": "☀ ")+skyLabel,250,20,7,"#fff1d2");
+ txt(skyLabel,250,20,7,"#fff1d2");
  txt(weatherNames[weatherLabel],250,37,7,"#d8dfc7");
+ if(skyLabel==="НОЧЬ"){
+  rect(330,13,9,9,"#f4e3b4");rect(334,11,7,7,"#182722");rect(336,13,5,5,"#182722");rect(329,11,2,2,"#f4e3b4");rect(327,18,2,2,"#f4e3b4");
+ }else{
+  rect(332,13,5,9,"#e8b85f");rect(330,15,9,5,"#e8b85f");rect(333,11,3,2,"#fff0b5");rect(329,17,2,2,"#e8b85f");rect(339,17,2,2,"#e8b85f");
+ }
 }
 function tick(){
 let c=own();
