@@ -115,6 +115,19 @@ input:focus{outline:none;border-color:#c1c99b;box-shadow:0 0 0 3px #a9c69b22}
 #memberInfo{line-height:1.7;color:#d9c9a8}
 @media(min-width:520px){.app{padding:20px}.scene-wrap{max-width:500px}}
 
+
+/* Living-world polish */
+@keyframes panel-arrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+@keyframes soft-glow{0%,100%{box-shadow:0 0 0 1px #ffffff08,0 8px 22px #080d0e55}50%{box-shadow:0 0 0 1px #d8c49b22,0 9px 28px #080d0e77,0 0 22px #c2d2a51c}}
+@keyframes tab-breathe{0%,100%{filter:brightness(1)}50%{filter:brightness(1.09)}}
+.panel{animation:panel-arrive .55s both}
+.counter{animation:panel-arrive .5s both,soft-glow 7s ease-in-out infinite}
+.scene-wrap{animation:panel-arrive .65s both}
+.location-tabs button.active{animation:tab-breathe 3s ease-in-out infinite}
+.frame{animation:panel-arrive .45s both}
+button:focus-visible{outline:2px solid #e8d6a9;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -416,8 +429,88 @@ for(let i=0;i<12;i++){
 }
 ctx.globalAlpha=1;
 }
+function drawSkyCycle(){
+ const now=new Date(),h=now.getHours()+now.getMinutes()/60;
+ let label="ДЕНЬ",tint=null,alpha=0;
+ if(h>=5&&h<7){label="РАССВЕТ";tint="#e8a77a";alpha=.12}
+ else if(h>=18&&h<20){label="ЗАКАТ";tint="#dc906b";alpha=.15}
+ else if(h>=20||h<5){label="НОЧЬ";tint="#172747";alpha=.30}
+ else if(h>=7&&h<9){label="УТРО";tint="#e7d5a5";alpha=.045}
+ if(tint){ctx.globalAlpha=alpha;rect(0,0,360,420,tint);ctx.globalAlpha=1}
+ if(label==="НОЧЬ"||label==="РАССВЕТ"){
+  for(let i=0;i<24;i++){
+   const x=(i*67+19)%352+3,y=(i*43+23)%185+8;
+   const tw=.35+.65*(.5+.5*Math.sin(performance.now()/700+i*2));
+   ctx.globalAlpha=tw*(label==="НОЧЬ"?.9:.35);
+   rect(x,y,2,2,"#fff0c4");
+   if(i%5===0)rect(x-1,y,4,1,"#fff0c4");
+  }
+  ctx.globalAlpha=1;
+ }
+ return label;
+}
+function drawWeather(){
+ const slot=Math.floor(Date.now()/900000)%4;
+ const mode=["clear","rain","petals","snow"][slot];
+ const t=performance.now()/1000;
+ if(mode==="rain"){
+  ctx.globalAlpha=.38;
+  for(let i=0;i<34;i++){
+   const x=(i*47+(t*72+i*13)%390)%370-5;
+   const y=(i*61+(t*145+i*17)%470)%440-10;
+   rect(x,y,1,7,"#c6d9dc");
+  }
+  ctx.globalAlpha=1;
+ }else if(mode==="snow"){
+  for(let i=0;i<23;i++){
+   const x=(i*53+Math.sin(t*.7+i)*13+360)%360;
+   const y=(i*37+t*(9+i%4)*2)%425;
+   ctx.globalAlpha=.45+.45*(.5+.5*Math.sin(t+i));
+   rect(x,y,2+(i%2),2+(i%2),"#f3ead9");
+  }
+  ctx.globalAlpha=1;
+ }else if(mode==="petals"){
+  for(let i=0;i<10;i++){
+   const x=(i*43+Math.sin(t*.8+i)*20+360)%360;
+   const y=(i*49+t*(5+i%3))%425;
+   ctx.globalAlpha=.65;
+   rect(x,y,3,2,i%2?"#e9b5b3":"#f1d8a4");
+  }
+  ctx.globalAlpha=1;
+ }
+ return mode;
+}
+function drawNatureAnimations(){
+ const t=performance.now()/1000;
+ // Wind gently moves the grass along the paths.
+ for(let i=0;i<34;i++){
+  const x=(i*29+7)%355,y=365+(i%4)*10;
+  const sway=Math.sin(t*1.7+i*.8)*2.5;
+  rect(x,y,1,5,"#78986a");
+  rect(x+sway,y-2,1,4,i%3===0?"#a8b77c":"#91aa75");
+ }
+ // A few leaves drift through the village and forest.
+ if(locationNow==="village"||locationNow==="forest"){
+  for(let i=0;i<5;i++){
+   const x=(i*79+Math.sin(t*.55+i)*18+360)%360;
+   const y=(i*83+t*(7+i%2))%390+15;
+   rect(x,y,4,2,i%2?"#c5a36d":"#a9b77d");
+   rect(x+1,y-1,2,4,"#c5a36d");
+  }
+ }
+ // The village campfire has a warm, breathing halo and animated flame.
+ if(locationNow==="village"){
+  const flicker=Math.sin(t*13)*3+Math.sin(t*7)*2;
+  const glow=ctx.createRadialGradient(288,326,2,288,326,47+flicker);
+  glow.addColorStop(0,"#ffc87966");glow.addColorStop(1,"#ffc87900");
+  ctx.fillStyle=glow;ctx.fillRect(235,275,106,100);
+  rect(282,326,13,4,"#76513b");rect(285,320+flicker*.3,7,9,"#f0a04f");
+  rect(287,315+flicker,4,9,"#ffe2a0");rect(284,320-flicker*.4,3,5,"#fff0bd");
+ }
+}
 function drawWorld(){
-drawGround();drawEvents();drawAtmosphere();
+drawGround();drawEvents();drawAtmosphere();drawNatureAnimations();
+const skyLabel=drawSkyCycle(),weatherLabel=drawWeather();
 let c=own(),other=otherType();
 function shadow(x,y,w=42){
  ctx.globalAlpha=.24;ctx.fillStyle="#101b18";ctx.beginPath();ctx.ellipse(x+22,y+72,w/2,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
@@ -442,6 +535,10 @@ if(Date.now()<hugUntil){
  // Scene title plaque
  rect(9,8,105,18,"#182722bb");rect(9,8,2,18,"#e2c99a");
  txt("✦ "+names[locationNow].toUpperCase(),16,20,9,"#fff1d2");
+ rect(244,8,107,18,"#182722bb");rect(244,8,2,18,"#d9c49a");
+ const weatherNames={clear:"✧ ЯСНО",rain:"☂ ДОЖДЬ",petals:"✿ ЛЕПЕСТКИ",snow:"❄ СНЕГ"};
+ txt((skyLabel==="НОЧЬ"?"☾ ":skyLabel==="РАССВЕТ"?"☼ ": "☀ ")+skyLabel,250,20,7,"#fff1d2");
+ txt(weatherNames[weatherLabel],250,37,7,"#d8dfc7");
 }
 function tick(){
 let c=own();
