@@ -407,7 +407,7 @@ if(locationNow==="village"){
 rect(145,190,75,230,"#c5ad83");rect(158,190,48,230,"#ddc69b");
 house();
 tree(2,82,.82);tree(292,86,.86);
-for(let i=0;i<10;i++)flower(20+i*34,355+(i%3)*15,i%2?"#e8b3b0":"#f2d88c");
+for(let i=0;i<6;i++){flower(12+i*17,300+(i%3)*19,i%2?"#e8b3b0":"#f2d88c");flower(250+i*17,306+(i%3)*17,i%2?"#e8b3b0":"#f2d88c")}
 rect(273,337,35,8,"#76583e");rect(285,318,8,21,"#d18b52");rect(288,307,5,17,"#ffe0a0");
 rect(275,370,45,5,"#76583e");
 txt("✉",285,302,12,"#fff1c8");
@@ -459,9 +459,8 @@ rect(245,325,75,8,"#9a7653");rect(251,313,5,17,"#76563f");rect(310,313,5,17,"#76
 for(let i=0;i<5;i++){rect(18+i*13,290+(i%2)*7,3,16,"#547b58");rect(15+i*13,287+(i%2)*7,8,4,"#78966b")}
 rect(40,350,18,5,"#8a8b79");rect(44,346,10,4,"#a4a28a");
 }
-for(let i=0;i<8;i++){
-let x=15+i*44,y=270+(i%3)*22;
-if(locationNow!=="home")flower(x,y,i%2?"#e8b3b0":"#f2d88c");
+if(locationNow==="village"||locationNow==="forest"){
+ for(let i=0;i<5;i++){flower(8+i*19,345+(i%2)*15,i%2?"#e8b3b0":"#f2d88c");flower(262+i*18,348+(i%2)*13,i%2?"#e8b3b0":"#f2d88c")}
 }
 }
 function drawScenicBackdrop(){
@@ -584,8 +583,7 @@ function drawLocationObjects(){
   for(let i=0;i<3;i++){rect(44+i*14,159,10,14,"#71958c");rect(46+i*14,161,6,10,"#a9c7b5");rect(49+i*14,159,2,14,"#e6d4ad")}
   rect(44,175,38,4,"#654b3d");rect(48,177,7,5,"#c69b70");rect(64,177,7,5,"#c69b70");
   rect(49,135,31,5,"#e2c99b");rect(53,130,23,5,"#76513e");txt("SHOP",54,134,6,"#fff0c9");
-  // Winding path gets edge stones and grass seams.
-  for(let i=0;i<9;i++){let x=145+(i%2)*18+(i>4?8:0),y=235+i*19;rect(x,y,10,5,"#b39a73");rect(x+1,y,6,1,"#e6d4ad");}
+  // The center path is intentionally clear for character movement.
   // Bench, lantern and fence receive wood grain and metal caps.
   rect(10,385,115,7,"#614a39");rect(14,378,106,5,"#98724f");
   for(let i=0;i<4;i++){rect(17+i*29,378,4,15,"#76563e");rect(17+i*29,377,4,2,"#c09a6b")}
