@@ -578,12 +578,12 @@ function drawLocationObjects(){
  const t=performance.now()/1000;
  if(locationNow==="village"){
   // A more dimensional shop, tiled roof, awning, display and sign.
-  rect(34,148,57,47,"#5b4437");rect(39,151,47,40,"#b88d65");
-  rect(36,145,53,8,"#493832");rect(40,140,45,6,"#a7795b");
-  rect(42,153,41,4,"#e2c99b");rect(42,184,41,5,"#78533d");
-  for(let i=0;i<3;i++){rect(44+i*14,159,10,14,"#71958c");rect(46+i*14,161,6,10,"#a9c7b5");rect(49+i*14,159,2,14,"#e6d4ad")}
-  rect(44,175,38,4,"#654b3d");rect(48,177,7,5,"#c69b70");rect(64,177,7,5,"#c69b70");
-  rect(49,135,31,5,"#e2c99b");rect(53,130,23,5,"#76513e");txt("SHOP",54,134,6,"#fff0c9");
+  rect(34,163,57,47,"#5b4437");rect(39,166,47,40,"#b88d65");
+   rect(36,160,53,8,"#493832");rect(40,155,45,6,"#a7795b");
+   rect(42,168,41,4,"#e2c99b");rect(42,199,41,5,"#78533d");
+   for(let i=0;i<3;i++){rect(44+i*14,174,10,14,"#71958c");rect(46+i*14,176,6,10,"#a9c7b5");rect(49+i*14,174,2,14,"#e6d4ad")}
+   rect(44,190,38,4,"#654b3d");rect(48,192,7,5,"#c69b70");rect(64,192,7,5,"#c69b70");
+   rect(49,150,31,5,"#e2c99b");rect(53,145,23,5,"#76513e");txt("SHOP",54,149,6,"#fff0c9");
   // The center path is intentionally clear for character movement.
   // Bench, lantern and fence receive wood grain and metal caps.
   rect(10,385,115,7,"#614a39");rect(14,378,106,5,"#98724f");
@@ -805,11 +805,7 @@ function drawSceneDetails(){
  const t=performance.now()/1000;
  if(locationNow==="village"){
   // Little shopfront, sign, roof tiles and a winding stone path.
-  rect(38,150,49,42,"#806149");rect(33,145,59,9,"#594638");
-  rect(42,153,41,31,"#c6a77a");rect(48,158,12,15,"#5e7b70");rect(65,158,12,15,"#5e7b70");
-  rect(47,176,12,8,"#76513e");rect(64,176,13,8,"#76513e");
-  rect(48,139,28,5,"#e1c38d");rect(55,131,15,8,"#8a6547");
-  txt("SHOP",52,137,6,"#fff0c9");
+  // Shop is drawn once in drawLocationObjects, with its base touching the ground.
   for(let i=0;i<5;i++){rect(105+i*29,215+(i%2)*7,8,4,"#e1d1ac");rect(109+i*29,219+(i%2)*7,3,2,"#a38b69")}
   // Fence posts and tiny lanterns.
   for(let i=0;i<5;i++){rect(18+i*19,300,3,18,"#806044");rect(15+i*19,298,8,3,"#b38b5d")}
@@ -1169,6 +1165,8 @@ if(e.event_type==="letter"){
  div.textContent="💌 "+(e.event_data?.by||"Кто-то")+" оставил(а) тебе письмо · нажми, чтобы прочитать";
  div.onclick=()=>openLetter({...e.event_data,created_at:e.created_at});
 }else if(e.event_type==="flower"){
+ const d=e.event_data||{};
+ if(e.member_id!==member.id&&e.id!==lastFlowerId&&d.location===locationNow){lastFlowerId=e.id;startFlowerGift({from:{x:Number(d.fromX)||remote.x,y:Number(d.fromY)||remote.y},to:{x:Number(d.toX)||own().x,y:Number(d.toY)||own().y}});}
  div.textContent="🌷 "+(e.event_data?.by||"Кто-то")+" подарил(а) цветок";
 }else if(e.event_type==="activity"){
  div.textContent=(e.event_data?.emoji||"✨")+" "+(e.event_data?.by||"Кто-то")+" "+(e.event_data?.reward||"нашёл что-то интересное");
