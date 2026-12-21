@@ -508,8 +508,64 @@ function drawNatureAnimations(){
   rect(287,315+flicker,4,9,"#ffe2a0");rect(284,320-flicker*.4,3,5,"#fff0bd");
  }
 }
+function drawSceneDetails(){
+ const t=performance.now()/1000;
+ if(locationNow==="village"){
+  // Little shopfront, sign, roof tiles and a winding stone path.
+  rect(38,150,49,42,"#806149");rect(33,145,59,9,"#594638");
+  rect(42,153,41,31,"#c6a77a");rect(48,158,12,15,"#5e7b70");rect(65,158,12,15,"#5e7b70");
+  rect(47,176,12,8,"#76513e");rect(64,176,13,8,"#76513e");
+  rect(48,139,28,5,"#e1c38d");rect(55,131,15,8,"#8a6547");
+  txt("SHOP",52,137,6,"#fff0c9");
+  for(let i=0;i<5;i++){rect(105+i*29,215+(i%2)*7,8,4,"#e1d1ac");rect(109+i*29,219+(i%2)*7,3,2,"#a38b69")}
+  // Fence posts and tiny lanterns.
+  for(let i=0;i<5;i++){rect(18+i*19,300,3,18,"#806044");rect(15+i*19,298,8,3,"#b38b5d")}
+  rect(21,292,68,3,"#b38b5d");
+  const glow=.55+.25*Math.sin(t*2);
+  ctx.globalAlpha=glow;rect(75,158,4,5,"#ffe7a0");ctx.globalAlpha=1;
+ }else if(locationNow==="home"){
+  // Cozy room: rug pattern, shelves, books and warm window light.
+  const glow=.65+.22*Math.sin(t*1.8);
+  ctx.globalAlpha=glow;rect(54,91,54,49,"#f4d99a");ctx.globalAlpha=1;
+  rect(57,94,22,18,"#8ca99a");rect(82,94,22,18,"#8ca99a");
+  rect(57,115,47,3,"#80634c");rect(62,120,5,14,"#9d6d54");rect(70,123,5,11,"#6e8c78");rect(79,118,5,16,"#c49b62");
+  rect(145,215,70,3,"#9c7857");rect(150,205,5,10,"#c38b63");rect(157,201,5,14,"#7f9a79");rect(164,207,5,8,"#d4b77c");
+  rect(144,300,72,48,"#a85f58");rect(150,306,60,36,"#c98c76");
+  for(let i=0;i<4;i++){rect(158+i*13,310,2,28,"#e6b49a")}
+  rect(36,230,18,3,"#8c674a");rect(40,219,10,11,"#d7c29a");rect(43,222,4,6,"#7e9a80");
+ }else if(locationNow==="forest"){
+  // Ferns, mushrooms and shafts of sunlight between the trees.
+  for(let i=0;i<4;i++){
+   const x=18+i*91,y=250+(i%2)*34;
+   rect(x,y,2,17,"#59764f");rect(x-7,y+5,8,3,"#78996a");rect(x+2,y+9,9,3,"#78996a");
+   rect(x-5,y+2,5,3,"#91aa72");rect(x+3,y+5,5,3,"#91aa72");
+  }
+  for(let i=0;i<3;i++){
+   const x=75+i*105,y=340+(i%2)*13;
+   rect(x,y+5,4,8,"#e8d8b8");rect(x-3,y+2,10,4,i===1?"#c97868":"#d9b477");
+   rect(x-1,y+3,2,1,"#fff0d2");
+  }
+  const beam=.035+.018*Math.sin(t*.7);
+  ctx.globalAlpha=beam;ctx.fillStyle="#fff2c6";
+  ctx.beginPath();ctx.moveTo(55,20);ctx.lineTo(115,20);ctx.lineTo(205,270);ctx.lineTo(165,270);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.moveTo(245,10);ctx.lineTo(278,10);ctx.lineTo(320,250);ctx.lineTo(294,250);ctx.closePath();ctx.fill();
+  ctx.globalAlpha=1;
+ }else if(locationNow==="lake"){
+  // A small fishing jetty with a lantern and floating lily pads.
+  rect(238,300,88,7,"#79583e");rect(246,307,5,22,"#684b38");rect(311,307,5,22,"#684b38");
+  for(let i=0;i<5;i++)rect(244+i*17,302,2,4,"#c49a68");
+  const pulse=.55+.3*Math.sin(t*2.5);
+  ctx.globalAlpha=pulse;rect(317,284,5,11,"#ffe4a0");ctx.globalAlpha=1;
+  rect(312,280,14,4,"#806044");rect(315,276,8,4,"#d7b77d");
+  for(let i=0;i<3;i++){
+   const x=70+i*73+Math.sin(t*.35+i)*7,y=245+i*23;
+   rect(x,y,15,4,"#4f876d");rect(x+5,y-2,5,2,"#91b98b");
+   rect(x+7,y-3,2,2,"#e9d8a0");
+  }
+ }
+}
 function drawWorld(){
-drawGround();drawEvents();drawAtmosphere();drawNatureAnimations();
+drawGround();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();
 const skyLabel=drawSkyCycle(),weatherLabel=drawWeather();
 let c=own(),other=otherType();
 function shadow(x,y,w=42){
