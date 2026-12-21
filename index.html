@@ -644,7 +644,7 @@ function drawLocationObjects(){
  }else if(locationNow==="lake"){
   // Shoreline pebbles, reeds, water reflections and a crafted pier.
   for(let i=0;i<14;i++){let x=8+i*26,y=337+(i%3)*8;rect(x,y,9,3,"#9caa8c");rect(x+1,y,5,1,"#d3d5b0")}
-  for(let i=0;i<8;i++){let x=12+i*44,y=270+(i%3)*13;rect(x,y,2,22,"#547c59");rect(x+3,y+4,2,17,"#709568");rect(x-2,y+9,5,3,"#8ca96d");rect(x+3,y+12,6,3,"#a4b77a")}
+  // Keep reeds on the shore only; open water contains lily pads and reflections.
   // Water lily blossoms and ripples.
   for(let i=0;i<4;i++){let x=45+i*83+Math.sin(t*.4+i)*4,y=248+(i%2)*22;rect(x,y,18,4,"#477c68");rect(x+5,y-3,8,4,"#78a58a");rect(x+7,y-5,4,3,"#e6b8bd");rect(x+8,y-7,2,3,"#fff0d5")}
   // Pier planks, nail heads, posts and rope.
