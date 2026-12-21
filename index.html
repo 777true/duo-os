@@ -40,9 +40,14 @@ input{width:100%;padding:12px;margin:6px 0;background:#171e26;border:1px solid #
 .dot{width:7px;height:7px;border-radius:50%;display:inline-block}
 .wall-label{font-size:9px;color:#f1dfbd;text-align:center;margin:5px 0 8px}
 .wall-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;max-height:300px;overflow-y:auto;padding:5px}
-.frame{padding:5px;background:#80664d;border:3px solid #c4a477;border-radius:4px;box-shadow:2px 3px 0 #493c32;min-width:0}
-.frame img{width:100%;height:78px;object-fit:cover;display:block;background:#252b30}
-.frame p{font-size:8px;color:#f5e5c7;margin:5px 0 1px;overflow-wrap:anywhere}
+.frame{position:relative;padding:5px;background:#80664d;border:3px solid #c4a477;border-radius:4px;box-shadow:2px 3px 0 #493c32;min-width:0;transition:transform .18s,filter .18s}
+.frame:active{transform:translateY(1px)}
+.frame img{width:100%;height:78px;object-fit:cover;display:block;background:#252b30;cursor:zoom-in}
+.frame p{font-size:8px;color:#f5e5c7;margin:5px 18px 1px 0;overflow-wrap:anywhere}
+.frame-tools{position:absolute;right:4px;top:4px;z-index:2}
+.trash-photo{width:25px;height:25px;padding:0;border:1px solid #e0b7a3;background:#392c2bd9;color:#ffe4d5;border-radius:50%;font-size:13px;line-height:1}
+.trash-photo:active{background:#a34e43}
+.frame.is-wilted{filter:saturate(.55);opacity:.86}
 .empty-wall{text-align:center;padding:20px 8px;color:#b9ae98;font-size:10px;line-height:1.7}
 .photo-modal{position:fixed;inset:0;background:#090c10ed;z-index:20;display:flex;align-items:center;justify-content:center;padding:20px}
 .photo-modal img{max-width:100%;max-height:75vh;object-fit:contain;border:7px solid #9a7957;border-radius:5px}
@@ -108,7 +113,7 @@ input{width:100%;padding:12px;margin:6px 0;background:#171e26;border:1px solid #
 <div id="wall" class="wall-grid">
 <div class="empty-wall">Фотографии появятся здесь...</div>
 </div>
-<div class="message">Все фотографии общие. Новые снимки появляются на стене в домике.</div>
+<div class="message">Все фотографии общие. Удалить можно свои снимки, и они исчезнут с общей стены у вас обоих.</div>
 </div>
 
 <div class="panel">
@@ -269,10 +274,17 @@ if(locationNow!=="home")flower(x,y,i%2?"#e8b3b0":"#f2d88c");
 }
 }
 function drawEvents(){
+const now=Date.now(),DAY=86400000;
 for(const e of eventsCache.slice().reverse()){
 const d=e.event_data||{};
 if(d.location!==locationNow)continue;
-if(e.event_type==="flower"&&Number.isFinite(Number(d.x)))flower(Number(d.x),Number(d.y),"#e8b3b0");
+if(e.event_type==="flower"&&Number.isFinite(Number(d.x))){
+const age=Math.max(0,now-new Date(e.created_at).getTime());
+if(!Number.isFinite(age)||age>=3*DAY)continue;
+const wilted=age>=2*DAY;
+flower(Number(d.x),Number(d.y),wilted?"#a99a82":"#e8b3b0");
+if(wilted){rect(Number(d.x)+1,Number(d.y)+5,2,4,"#9a805d");rect(Number(d.x)-2,Number(d.y)+7,4,2,"#8a795f")}
+}
 if(e.event_type==="letter"){
 rect(Number(d.x)||285,Number(d.y)||340,13,9,"#f1dfb6");
 rect((Number(d.x)||285)+5,(Number(d.y)||340)+3,3,3,"#bd8975");
@@ -285,8 +297,28 @@ rect(283,325,8,16,"#d98c52");rect(285,313,6,16,"#f3d28b");
 function drawCharacter(type,x,y,phase){
 if(type==="rabbit")rabbit(x,y,phase);else bear(x,y,phase);
 }
+function drawAtmosphere(){
+const t=performance.now()/1000;
+if(locationNow==="lake"){
+for(let i=0;i<7;i++){
+const x=(i*53+((t*13+i*19)%48))%330+15;
+const y=145+i*25+Math.sin(t*1.3+i)*3;
+rect(x,y,10,2,"#c9e6d5");
+}
+}else if(locationNow==="forest"||locationNow==="village"){
+for(let i=0;i<9;i++){
+const x=(i*47+Math.sin(t*.7+i)*13+360)%350+4;
+const y=100+(i*31)%210+Math.cos(t+i)*5;
+if(Math.sin(t*2+i)>.15){rect(x,y,3,3,"#f7e6a3");rect(x-1,y-1,5,1,"#e8d99a")}
+}
+}
+if(locationNow==="home"){
+const pulse=Math.sin(t*1.5)*1.5;
+rect(171,205,2,2,"#f4d18c");rect(172,203+pulse,1,2,"#ffe7a9");
+}
+}
 function drawWorld(){
-drawGround();drawEvents();
+drawGround();drawEvents();drawAtmosphere();
 let c=own(),other=otherType();
 if(otherMember&&remote.location===locationNow){
 drawCharacter(other,remote.x,remote.y,performance.now()/180);
@@ -434,7 +466,11 @@ lastHugId=newHug.id;hugStart=Date.now();hugUntil=hugStart+5000;hugPair=false;
 say((newHug.event_data.by||"Ваш человек")+" хочет обняться. ♡");
 }
 let container=el("events");container.innerHTML="";
-let visible=eventsCache.filter(e=>e.event_type!=="move").slice(0,10);
+let visible=eventsCache.filter(e=>{
+if(e.event_type==="move")return false;
+if(e.event_type==="flower")return Date.now()-new Date(e.created_at).getTime()<3*86400000;
+return true;
+}).slice(0,10);
 if(!visible.length)container.textContent="Пока здесь тихо...";
 visible.forEach(e=>{
 let div=document.createElement("div");div.className="event";
@@ -454,13 +490,39 @@ let frame=document.createElement("div");frame.className="frame";
 let img=document.createElement("img");img.src=urlData.signedUrl;img.alt=p.caption||"Фото";
 img.loading="lazy";img.onclick=()=>openPhoto(urlData.signedUrl,p.caption);
 let caption=document.createElement("p");caption.textContent=p.caption||"♡";
-frame.appendChild(img);frame.appendChild(caption);wall.appendChild(frame);
+frame.appendChild(img);frame.appendChild(caption);
+if(p.member_id===member.id){
+let tools=document.createElement("div");tools.className="frame-tools";
+let del=document.createElement("button");del.className="trash-photo";del.type="button";del.textContent="×";del.title="Удалить фотографию";
+del.setAttribute("aria-label","Удалить фотографию");
+del.onclick=(ev)=>{ev.stopPropagation();deletePhoto(p.id,p.storage_path,del)};
+tools.appendChild(del);frame.appendChild(tools);
+}
+wall.appendChild(frame);
 }
 }
 if(!wall.children.length)wall.innerHTML='<div class="empty-wall">Не удалось загрузить снимки.</div>';
 }
 }
 }finally{isRefreshing=false}
+}
+
+async function deletePhoto(photoId,storagePath,button){
+if(!member||!world)return;
+if(!confirm("Удалить эту фотографию с общей фотостены для вас обоих?"))return;
+button.disabled=true;button.textContent="…";
+const {error:storageError}=await db.storage.from("duo-photos").remove([storagePath]);
+if(storageError){
+button.disabled=false;button.textContent="×";
+say("Не удалось удалить файл: "+storageError.message);return;
+}
+const {error:rowError}=await db.from("photos").delete().eq("id",photoId).eq("member_id",member.id).eq("world_id",world.id);
+if(rowError){
+button.disabled=false;button.textContent="×";
+say("Файл удалён, но запись не удалена: "+rowError.message);return;
+}
+say("Фотография удалена с общей стены. ♡");
+await refreshWorld();
 }
 
 async function uploadPhoto(){
