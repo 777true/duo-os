@@ -444,7 +444,7 @@ const age=Math.max(0,now-new Date(e.created_at).getTime());
 if(!Number.isFinite(age)||age>=3*DAY)continue;
 const wilted=age>=2*DAY,x=Number(d.x),y=Number(d.y),bloom=Math.min(1,age/900);
 const pulse=1+Math.sin(tickTime()/260+Number(e.id?.slice(-2)||0))*0.08;
-ctx.globalAlpha=wilted?.65:1;
+ctx.globalAlpha=wilted ? 0.65 : 1;
 flower(x,y,wilted?"#b4a18c":"#e8a9bd");
 rect(x-4,y-5,4,3,wilted?"#b49a86":"#f4c8d7");rect(x+3,y-5,4,3,wilted?"#b49a86":"#f4c8d7");
 rect(x-1,y-1,4,3,wilted?"#aa9274":"#ffe6a5");
