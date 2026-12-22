@@ -171,6 +171,56 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 .scene-action-status{display:none}
 .scene-action button{min-width:0;max-width:172px;min-height:34px;padding:8px 10px;white-space:normal;line-height:1.2;border-radius:7px;font-size:9px}
 @media(max-width:390px){.scene-action{max-width:164px;padding:3px}.scene-action button{max-width:156px;min-height:32px;padding:7px 8px;font-size:8px}}
+
+/* Animated task feedback and midnight arcade */
+.scene-fx{position:absolute;z-index:5;left:50%;top:9%;width:min(86%,330px);transform:translate(-50%,-12px);opacity:0;pointer-events:none}
+.scene-fx.show{animation:scene-fx-in .28s cubic-bezier(.2,.8,.2,1) forwards}
+.scene-fx-card{position:relative;display:flex;align-items:center;gap:12px;padding:12px 15px;border:2px solid #d5c28e;background:linear-gradient(135deg,#20372fef,#17221fee);box-shadow:0 5px 0 #111b18,0 8px 25px #0009,inset 0 0 0 2px #ffffff12;border-radius:8px;color:#f8e9c9}
+.scene-fx-icon{font-size:29px;filter:drop-shadow(0 0 8px #f4d99b88);animation:fx-icon-bob .7s ease-in-out infinite alternate}
+.scene-fx-copy{display:grid;gap:4px}.scene-fx-copy b{font-size:11px;letter-spacing:1px}.scene-fx-copy small{font-size:8px;color:#c5d3b4;letter-spacing:.7px}
+.scene-fx-spark{margin-left:auto;color:#f4d58c;font-size:19px;animation:fx-spin 2s linear infinite}
+@keyframes scene-fx-in{to{opacity:1;transform:translate(-50%,0)}}
+@keyframes fx-icon-bob{to{transform:translateY(-4px) scale(1.08)}}
+@keyframes fx-spin{to{transform:rotate(180deg)}}
+.casino-stage{position:absolute;z-index:7;inset:8px;overflow:auto;padding:12px 10px 10px;background:radial-gradient(ellipse at 50% 0%,#6c4938ee,#292a27f5 65%,#151c1bf7);border:4px solid #b18b5d;box-shadow:inset 0 0 0 3px #4c352b,inset 0 0 30px #0009,0 5px 18px #000b;border-radius:7px;color:#f6e5c4}
+.casino-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:1px 2px 9px;border-bottom:1px solid #d5b77b66}
+.casino-header small{font-size:7px;letter-spacing:2px;color:#e8c98b}.casino-header h2{font-size:12px;letter-spacing:1.2px;margin:4px 0 0;color:#ffe4ad;text-shadow:0 2px #4a2d23}
+.casino-wallet{font-size:10px;padding:7px 9px;background:#1a2823;border:2px solid #c09b63;box-shadow:inset 0 0 0 2px #0005;border-radius:4px;white-space:nowrap}
+.casino-machine-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.casino-machine{min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px;padding:7px 3px 8px;border:3px solid #bd9866;border-radius:5px;background:linear-gradient(145deg,#604c3a,#302e2a);box-shadow:0 4px 0 #171d19,inset 0 0 0 2px #f5d69b24;color:#ffedc9}
+.casino-machine:disabled{opacity:.55}.casino-machine b{font-size:9px;letter-spacing:1px}.casino-machine small{font-size:7px;color:#d4c09c;line-height:1.2}
+.casino-art{height:44px;width:100%;display:flex;align-items:center;justify-content:center;gap:2px;background:#192521;border:2px solid #d0ad76;box-shadow:inset 0 0 12px #0009}
+.casino-art i{font-style:normal;font-size:20px;text-shadow:0 2px 3px #000}
+.slots-art i:nth-child(2){transform:translateY(-3px)}.dice-art i{font-size:23px}.cards-art i{font-size:25px;color:#fff0d6}.cards-art i:first-child{transform:rotate(-13deg) translateX(5px)}.cards-art i:last-child{transform:rotate(13deg) translateX(-5px);color:#e77b70}
+.casino-table{position:relative;min-height:145px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;border:3px solid #b18b5d;border-radius:6px;background:radial-gradient(ellipse at center,#35604b,#17372e 72%);box-shadow:inset 0 0 0 3px #18271f,inset 0 0 25px #0009}
+.casino-table-mark{font-size:19px;color:#e6c78c}.casino-table-hint{font-size:9px;letter-spacing:1.5px;color:#f0d7a8}.casino-table-sub{font-size:8px;color:#c7d0ad;letter-spacing:1px;text-align:center}
+.casino-message{font-size:9px;line-height:1.4;text-align:center;color:#f1d9a8;padding:8px 3px 1px;min-height:25px}
+.slot-machine{width:min(100%,250px);padding:10px;background:linear-gradient(145deg,#c59a54,#69472f);border:3px solid #f1d59c;box-shadow:0 4px 0 #39251c,inset 0 0 0 3px #805a39;border-radius:7px;text-align:center}
+.slot-top{font-size:9px;letter-spacing:2px;color:#fff0c4;margin-bottom:8px}
+.slot-reels{display:flex;justify-content:center;gap:7px}.slot-reel{width:54px;height:58px;overflow:hidden;display:grid;place-items:center;background:linear-gradient(#fff4d8,#d9c49b);border:3px solid #583b29;border-radius:4px;box-shadow:inset 0 0 8px #70563b}
+.slot-reel b{font-size:30px;filter:drop-shadow(0 2px 1px #765)}.reel-spin{display:none}.slot-reels .slot-reel b{animation:reel-stop .25s both}
+.slot-reels .slot-reel:nth-child(1) b{animation-delay:.45s}.slot-reels .slot-reel:nth-child(2) b{animation-delay:.85s}.slot-reels .slot-reel:nth-child(3) b{animation-delay:1.25s}
+.slot-lights{margin-top:7px;color:#fff0b0;font-size:10px;animation:lights-flash .3s steps(2) infinite}
+@keyframes reel-stop{0%{transform:translateY(-60px);filter:blur(3px);opacity:.2}70%{transform:translateY(8px);filter:blur(0)}100%{transform:translateY(0);opacity:1}}
+@keyframes lights-flash{50%{opacity:.35}}
+.dice-stage{display:flex;gap:25px;align-items:center;justify-content:center;padding:15px}
+.dice-cube{width:62px;height:62px;display:grid;place-items:center;background:linear-gradient(145deg,#fff4d9,#c8b58f);border:4px solid #76583a;border-radius:12px;box-shadow:0 5px 0 #34271e, inset 0 0 0 2px #fff9;transform:rotate(-160deg) scale(.5);animation:dice-roll 1.15s cubic-bezier(.2,.8,.3,1) forwards}
+.dice-cube span{font-size:34px;color:#342b25;text-shadow:0 1px #fff}.dice-cube.second{animation-delay:.12s}
+@keyframes dice-roll{0%{transform:translateY(-45px) rotate(-240deg) scale(.5)}65%{transform:translateY(8px) rotate(35deg) scale(1.12)}100%{transform:translateY(0) rotate(0) scale(1)}}
+.blackjack-board{width:100%;display:flex;flex-direction:column;align-items:center;gap:5px}.hand-label,.dealer-label{font-size:8px;letter-spacing:1.5px;color:#f5d9a5}
+.card-hand{display:flex;justify-content:center;gap:8px;min-height:66px;padding:2px}
+.playing-card{width:43px;height:61px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#fff8e9,#d8c8a9);border:2px solid #fff0d1;border-radius:5px;color:#302b29;box-shadow:0 3px 7px #0008;animation:card-deal .45s cubic-bezier(.2,.8,.2,1) both}
+.playing-card span{position:absolute;top:3px;left:4px;font-size:10px}.playing-card strong{font-size:24px}.playing-card small{position:absolute;bottom:2px;right:4px;font-size:9px}
+.playing-card:nth-child(2){animation-delay:.2s}.playing-card:nth-child(3){animation-delay:.4s}
+.playing-card:nth-child(1) strong{color:#a63d38}
+.card-back{background:repeating-linear-gradient(45deg,#7a3e36,#7a3e36 4px,#d4ad76 4px,#d4ad76 6px);color:#fff0d0;transform:rotateY(0)}.card-back strong{color:#fff0d0}.card-flip{animation:card-flip .5s ease both}
+@keyframes card-deal{from{transform:translateY(-35px) rotate(-15deg) scale(.6);opacity:0}to{transform:translateY(0) rotate(0) scale(1);opacity:1}}
+@keyframes card-flip{50%{transform:rotateY(90deg) scale(.92)}100%{transform:rotateY(0) scale(1)}}
+.casino-pop{animation:table-glow .5s ease}.casino-win{filter:drop-shadow(0 0 10px #f4d68a);animation:table-win .65s ease-in-out 2}
+@keyframes table-glow{50%{box-shadow:inset 0 0 35px #d5bc6b66,0 0 15px #e6ca8b66}}
+@keyframes table-win{50%{box-shadow:inset 0 0 30px #f7df8a66,0 0 24px #f5d77b88}}
+@media(max-height:740px){.casino-stage{padding:7px}.casino-table{min-height:118px}.casino-machine-grid{margin:6px 0}.casino-art{height:36px}.casino-machine{padding:5px 2px}}
+
 </style>
 </head>
 <body>
@@ -198,6 +248,17 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 <div class="scene-wrap">
 <canvas id="world" width="720" height="840"></canvas>
 <div class="scene-action" id="sceneAction"><div class="scene-action-status" id="sceneActionStatus">Маленькое дело ждёт вас ♡</div><button id="activityButton" onclick="doActivity()">НАЧАТЬ</button></div>
+<div class="scene-fx" id="sceneFx" aria-live="polite"></div>
+<div class="casino-stage" id="casinoPanel" style="display:none">
+ <div class="casino-header"><div><small>✦ THE MIDNIGHT ROOM ✦</small><h2>ПОЛУНОЧНОЕ КАЗИНО</h2></div><div class="casino-wallet" id="casinoBalance">🪙 100</div></div>
+ <div class="casino-machine-grid">
+  <button class="casino-machine" onclick="playCasino('slots')"><span class="casino-art slots-art"><i>🍒</i><i>⭐</i><i>💎</i></span><b>СЛОТЫ</b><small>Три барабана · 10 🪙</small></button>
+  <button class="casino-machine" onclick="playCasino('dice')"><span class="casino-art dice-art"><i>⚄</i><i>⚂</i></span><b>КОСТИ</b><small>Бросок удачи · 10 🪙</small></button>
+  <button class="casino-machine" onclick="playCasino('blackjack')"><span class="casino-art cards-art"><i>♠</i><i>♥</i></span><b>БЛЭКДЖЕК</b><small>Карты на стол · 10 🪙</small></button>
+ </div>
+ <div class="casino-table" id="casinoTable"><div class="casino-table-mark">✦</div><div class="casino-table-hint">ВЫБЕРИ ИГРУ В РАМКЕ</div><div class="casino-table-sub">Только игровые монеты. Без реальных денег.</div></div>
+ <div class="casino-message" id="casinoMessage">Ставка 10 монет · удача любит смелых.</div>
+</div>
 </div>
 
 <div class="location-tabs">
@@ -212,17 +273,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 <button id="soundToggle" onclick="toggleSound()">🔊 Звуки: выкл.</button>
 <button id="musicToggle" onclick="toggleMusic()">♫ Музыка: выкл.</button>
 </div>
-<div class="panel" id="casinoPanel" style="display:none">
-<div class="panel-title">🎰 ПОЛУНОЧНОЕ КАЗИНО</div>
-<div class="muted" id="casinoBalance">Монеты: 100</div>
-<p class="muted">Только игровые монеты. Здесь нет реальных денег и покупок.</p>
-<div class="actions">
-<button onclick="playCasino('slots')">🎰 Слоты · 10</button>
-<button onclick="playCasino('dice')">🎲 Кости · 10</button>
-<button onclick="playCasino('blackjack')">🂡 Блэкджек · 10</button>
-</div>
-<div class="message" id="casinoMessage">Ставка 10 монет. Испытай удачу!</div>
-</div>
+
 
 <div class="legend">
 <span><i class="dot" style="background:#c69c76"></i> D · медведь</span>
@@ -1150,6 +1201,12 @@ function drawFlowerGift(){
  const q=p*p*(3-2*p),x=flowerGift.from.x+(flowerGift.to.x-flowerGift.from.x)*q,y=flowerGift.from.y+30+(flowerGift.to.y-flowerGift.from.y)*q-Math.sin(p*Math.PI)*24;
  ctx.globalAlpha=Math.min(1,p*5,(1-p)*4);rect(x+15,y+16,3,9,"#47764c");rect(x+10,y+10,6,5,"#e9a6bb");rect(x+17,y+8,6,6,"#f5c2d0");rect(x+14,y+5,5,5,"#ffe5a7");rect(x+13,y+20,10,2,"#d8b27b");for(let i=0;i<4;i++){const a=e*5+i*Math.PI/2;rect(x+16+Math.cos(a)*12,y+11+Math.sin(a)*9,2,2,"#fff0c6")}ctx.globalAlpha=1;
 }
+function showSceneFx(kind,icon,title,subtitle){
+ const box=el("sceneFx");if(!box)return;
+ box.innerHTML='<div class="scene-fx-card '+kind+'"><div class="scene-fx-icon">'+icon+'</div><div class="scene-fx-copy"><b>'+title+'</b><small>'+subtitle+'</small></div><div class="scene-fx-spark">✦</div></div>';
+ box.classList.remove("show");void box.offsetWidth;box.classList.add("show");
+ clearTimeout(window.sceneFxTimer);window.sceneFxTimer=setTimeout(()=>box.classList.remove("show"),kind==="bite"?1300:2300);
+}
 function startActionMotion(kind){actionMotion={kind,start:Date.now()};}
 function drawFishingScene(){
  if(locationNow!=="lake"||fishingState==="idle")return;
@@ -1241,6 +1298,7 @@ async function saveCatch(){
  const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"catch",event_data:data});
  if(error){say("Не удалось сохранить улов: "+error.message);return}
  rewardPop={start:performance.now(),emoji:fish.emoji,label:(fish.rarity+" · "+fish.name).toUpperCase()};
+ showSceneFx("catch",fish.emoji,fish.name.toUpperCase(),fish.rarity.toUpperCase()+" · НОВЫЙ УЛОВ");
  sfx("catch");
  say("Улов: "+fish.name+" · "+fish.rarity+" "+fish.emoji+" Бестиарий пополнен!");await refreshWorld();
 }
@@ -1253,6 +1311,8 @@ async function saveActivity(kind,reward,emoji){
  const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"activity",event_data:data});
  if(error){say("Не удалось сохранить находку: "+error.message);return}
  rewardPop={start:performance.now(),emoji,label:reward.toUpperCase()};
+ showSceneFx("reward",emoji,reward.toUpperCase(),"НАХОДКА СОХРАНЕНА В ВАШЕМ МИРЕ");
+ sfx("reward");
  say("Получено: "+reward+" "+emoji+" Это останется в вашей общей истории. ♡");await refreshWorld();
 }
 async function doActivity(){
@@ -1264,8 +1324,8 @@ async function doActivity(){
   startActionMotion(locationNow);
  if(locationNow==="lake"){
   if(fishingState==="idle"){
-   fishingState="waiting";renderActivity();say("Поплавок качается на воде… следи внимательно!");
-   fishingTimer=setTimeout(()=>{fishingState="bite";fishingDeadline=Date.now()+1250;renderActivity();say("КЛЮЁТ! Быстрее нажми «Подсечь!» 🎣");fishingTimer=setTimeout(()=>{if(fishingState==="bite"){fishingState="idle";renderActivity();say("Рыбка сорвалась. Попробуем ещё раз!");}},1250)},1400);return;
+   fishingState="waiting";renderActivity();showSceneFx("cast","🎣","ЗАКИДЫВАЕМ УДОЧКУ","СЛЕДИ ЗА ПОПЛАВКОМ");sfx("cast");say("Поплавок качается на воде… следи внимательно!");
+   fishingTimer=setTimeout(()=>{fishingState="bite";fishingDeadline=Date.now()+1250;renderActivity();showSceneFx("bite","❗","КЛЮЁТ!","БЫСТРЕЕ ПОДСЕКАЙ!");sfx("bite");say("КЛЮЁТ! Быстрее нажми «Подсечь!» 🎣");fishingTimer=setTimeout(()=>{if(fishingState==="bite"){fishingState="idle";renderActivity();say("Рыбка сорвалась. Попробуем ещё раз!");}},1250)},1400);return;
   }
   if(fishingState==="bite"&&Date.now()<=fishingDeadline){clearTimeout(fishingTimer);fishingState="idle";renderActivity();await saveCatch();return}
   return;
@@ -1276,7 +1336,7 @@ async function doActivity(){
    "На пне вырезан крошечный полумесяц. Под корнями что-то поблёскивает…"
   ];
   if(treasureStep<2){say(clues[treasureStep]+" 🌿");treasureStep++;renderActivity();return}
-  treasureStep=0;renderActivity();await saveActivity("treasure","Лесное сокровище","🗝️");return;
+  treasureStep=0;renderActivity();showSceneFx("treasure","🗝️","СЕКРЕТНЫЙ СУНДУК","Ты нашёл лесное сокровище!");sfx("treasure");await saveActivity("treasure","Лесное сокровище","🗝️");return;
  }
  const info=activityInfo[locationNow],kind={village:"seeds",home:"tea"}[locationNow];
  await saveActivity(kind,info.reward,info.emoji);
@@ -1297,30 +1357,58 @@ function getAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webki
 function tone(freq,duration=.12,type="sine",volume=.045){
  if(!soundEnabled)return;try{const a=getAudio(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration);}catch(e){}
 }
-function sfx(kind){const seq=kind==="catch"?[660,880,1100]:kind==="click"?[440]:kind==="win"?[523,659,784,1047]:[220,165];seq.forEach((n,i)=>setTimeout(()=>tone(n,.13,"triangle"),i*90));}
+function sfx(kind){
+ const sounds={
+  catch:[523,659,784,1047],cast:[392,523],bite:[880,740,988],treasure:[440,554,740,988],
+  reward:[523,659,880],click:[440],win:[523,659,784,1047,1318],lose:[220,185,146],
+  spin:[330,392,440,523],dice:[196,262,330,392],card:[660,520]
+ };
+ const seq=sounds[kind]||sounds.click;
+ seq.forEach((n,i)=>setTimeout(()=>tone(n,.16,kind==="lose"?"sine":"triangle",kind==="lose"?.025:.04),i*(kind==="spin"?65:105)));
+}
 function toggleSound(){soundEnabled=!soundEnabled;el("soundToggle").textContent=soundEnabled?"🔊 Звуки: вкл.":"🔊 Звуки: выкл.";if(soundEnabled)sfx("win");}
 function toggleMusic(){
  musicEnabled=!musicEnabled;el("musicToggle").textContent=musicEnabled?"♫ Музыка: вкл.":"♫ Музыка: выкл.";
  if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
  if(musicEnabled){let step=0;const notes=[196,247,294,247,220,262,330,262];musicTimer=setInterval(()=>{if(!musicEnabled)return;const was=soundEnabled;soundEnabled=true;tone(notes[step++%notes.length],.42,"sine",.012);soundEnabled=was;},620);}
 }
-function playCasino(game){
- if(casinoCoins<10){el("casinoMessage").textContent="Монет не хватает. Возвращайся позже за новыми находками.";return;}
- casinoCoins-=10;let result="",win=0;
+let casinoBusy=false;
+const casinoWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function casinoCard(rank,suit,hidden=false){return '<div class="playing-card '+(hidden?'card-back':'')+'"><span>'+rank+'</span><strong>'+suit+'</strong><small>'+rank+'</small></div>';}
+async function playCasino(game){
+ if(casinoBusy)return;
+ if(casinoCoins<10){el("casinoMessage").textContent="Монет не хватает. Найди новые сокровища и возвращайся!";sfx("lose");return;}
+ casinoBusy=true;document.querySelectorAll(".casino-machine").forEach(b=>b.disabled=true);
+ casinoCoins-=10;renderCasinoBalance();const table=el("casinoTable"),message=el("casinoMessage");
+ let win=0,result="",html="";
+ const icons=["🍒","🍀","⭐","💎","🌙"];
  if(game==="slots"){
-  const icons=["🍒","🍀","⭐","💎","🌙"],a=icons[Math.floor(Math.random()*5)],b=icons[Math.floor(Math.random()*5)],c=icons[Math.floor(Math.random()*5)];
-  result=a+"  "+b+"  "+c;
-  if(a===b&&b===c)win=100;else if(a===b||b===c||a===c)win=25;
+  const reels=Array.from({length:3},()=>icons[Math.floor(Math.random()*icons.length)]);
+  if(reels[0]===reels[1]&&reels[1]===reels[2])win=100;else if(reels[0]===reels[1]||reels[1]===reels[2]||reels[0]===reels[2])win=25;
+  html='<div class="slot-machine"><div class="slot-top">✦ LUCKY VILLAGE ✦</div><div class="slot-reels">'+reels.map((v,i)=>'<div class="slot-reel"><span class="reel-spin" style="--delay:'+i*'.22'+'s">'+icons[(icons.indexOf(v)+2)%5]+'</span><b>'+v+'</b></div>').join('')+'</div><div class="slot-lights">◆　✦　◆　✦　◆</div></div>';
+  result=reels.join("  ");sfx("spin");message.textContent="Барабаны вращаются…";
  }else if(game==="dice"){
-  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);result="🎲 "+a+" + "+b;
-  if(a===b)win=50;else if(a+b>=9)win=20;
+  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);if(a===b)win=50;else if(a+b>=9)win=20;
+  html='<div class="dice-stage"><div class="dice-cube"><span>'+a+'</span></div><div class="dice-cube second"><span>'+b+'</span></div></div><div class="casino-table-sub">БРОСОК КОСТЕЙ</div>';
+  result="Выпало "+a+" и "+b+" · сумма "+(a+b);sfx("dice");message.textContent="Кости летят…";
  }else{
-  const draw=()=>1+Math.floor(Math.random()*13),val=x=>Math.min(x,10);
-  const player=val(draw())+val(draw()),dealer=val(draw())+val(draw());result="Твои карты: "+player+" · Дилер: "+dealer;
-  if(player<=21&&(player>dealer||dealer>21))win=30;else if(player===dealer)win=10;
+  const draw=()=>1+Math.floor(Math.random()*13),val=x=>Math.min(x,10),rank=x=>x===1?"A":x===11?"J":x===12?"Q":x===13?"K":String(x);
+  const suits=["♠","♥","♦","♣"],p=[draw(),draw()],d=[draw(),draw()],pv=p.reduce((a,x)=>a+val(x),0),dv=d.reduce((a,x)=>a+val(x),0);
+  if(pv<=21&&(pv>dv||dv>21))win=30;else if(pv===dv)win=10;
+  html='<div class="blackjack-board"><div class="hand-label">ТВОИ КАРТЫ · '+pv+'</div><div class="card-hand">'+p.map((x,i)=>casinoCard(rank(x),suits[(x+i)%4])).join('')+'</div><div class="dealer-label">ДИЛЕР · ?</div><div class="card-hand dealer-hand">'+casinoCard("?", "✦",true)+casinoCard(rank(d[1]),suits[(d[1]+1)%4])+'</div></div>';
+  result="Твои карты: "+pv+" · Дилер: "+dv;sfx("card");message.textContent="Карты раздаются…";
  }
- casinoCoins+=win;renderCasinoBalance();el("casinoMessage").textContent=result+(win?" · Победа! +"+win+" монет ✨":" · В этот раз без выигрыша.");
- sfx(win?"win":"lose");
+ table.innerHTML=html;table.classList.remove("casino-pop");void table.offsetWidth;table.classList.add("casino-pop");
+ await casinoWait(game==="slots"?1650:game==="dice"?1350:1000);
+ if(game==="blackjack"){
+  const p=table.querySelector(".card-back");if(p){p.classList.remove("card-back");p.innerHTML="<span>ДИЛЕР</span><strong>♠</strong>";p.classList.add("card-flip");}
+  const label=table.querySelector(".dealer-label");if(label)label.textContent="ДИЛЕР · "+result.split("Дилер: ")[1];
+  sfx("card");await casinoWait(550);
+ }
+ casinoCoins+=win;renderCasinoBalance();
+ message.textContent=result+(win?" · ПОБЕДА! +"+win+" 🪙":" · В этот раз без выигрыша.");
+ if(win){table.classList.add("casino-win");sfx("win");}else sfx("lose");
+ casinoBusy=false;document.querySelectorAll(".casino-machine").forEach(b=>b.disabled=false);
 }
 
 function openLetter(letter){
