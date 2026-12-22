@@ -21,7 +21,7 @@ small,.muted{color:#9ba7b5}
 .counter{display:flex;justify-content:space-between;align-items:center}
 .scene-wrap{position:relative;margin-top:13px;border:5px solid #343d43;border-radius:13px;overflow:hidden;background:#303b3c}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:manipulation}
-.scene-hint{position:absolute;top:7px;left:0;right:0;text-align:center;font-size:9px;color:white;text-shadow:1px 1px #333;pointer-events:none}
+
 .scene-action{position:absolute;z-index:3;left:50%;right:auto;bottom:13px;transform:translateX(-50%);display:flex;width:max-content;max-width:calc(100% - 20px);height:auto;min-height:0;align-items:center;gap:8px;padding:6px 8px 6px 10px;border:1px solid #d5c49a88;border-radius:12px;background:#17231fdf;box-shadow:0 3px 12px #07110dcc;backdrop-filter:blur(4px);box-sizing:border-box}
 .scene-action-status{flex:0 1 auto;width:auto;max-width:145px;min-width:0;color:#f2e5c7;font-size:9px;line-height:1.3;text-shadow:0 1px 2px #000}
 .scene-action button{flex:0 0 auto;min-width:112px;padding:11px 10px;background:#718d70;border:1px solid #b5c99b;color:#101a13;font-weight:bold;font-size:10px;box-shadow:0 2px 0 #344b39}
@@ -96,7 +96,7 @@ header{padding:10px 4px 14px}
 }
 .scene-wrap:after{content:"";position:absolute;inset:0;border:1px solid #ffffff25;border-radius:11px;pointer-events:none;box-shadow:inset 0 0 30px #111b1b66}
 canvas{width:100%;filter:saturate(1.12) contrast(1.035)}
-.scene-hint{position:absolute!important;top:8px!important;bottom:auto!important;left:50%!important;right:auto!important;inset-inline:auto!important;transform:translateX(-50%)!important;display:inline-flex!important;align-items:center;justify-content:center;width:fit-content!important;height:auto!important;min-height:0!important;max-width:calc(100% - 24px)!important;padding:6px 10px!important;box-sizing:border-box!important;white-space:normal;text-align:center;pointer-events:none!important;z-index:2;border:1px solid #ffffff25;border-radius:20px;background:#17231fc9;color:#f7ecd5;font-size:9px;line-height:1.25;backdrop-filter:blur(5px);text-shadow:none;box-shadow:0 3px 12px #0005}
+
 .location-tabs{gap:7px;margin-top:13px}
 button{cursor:pointer;transition:transform .16s,background .2s,border-color .2s,box-shadow .2s}
 button:hover{border-color:#b4c6a9;box-shadow:0 3px 12px #0003}
@@ -198,7 +198,6 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 <div class="scene-wrap">
 <canvas id="world" width="720" height="840"></canvas>
 <div class="scene-action" id="sceneAction"><div class="scene-action-status" id="sceneActionStatus">Маленькое дело ждёт вас ♡</div><button id="activityButton" onclick="doActivity()">НАЧАТЬ</button></div>
-<div class="scene-hint" id="sceneHint">Нажми на землю, чтобы персонаж пошёл туда</div>
 </div>
 
 <div class="location-tabs">
