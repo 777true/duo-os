@@ -211,13 +211,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 <canvas id="world" width="720" height="840"></canvas>
 <div class="scene-action" id="sceneAction"><div class="scene-action-status" id="sceneActionStatus">Маленькое дело ждёт вас ♡</div><button id="activityButton" onclick="doActivity()">НАЧАТЬ</button></div>
 <div class="scene-hint" id="sceneHint">Нажми на землю, чтобы персонаж пошёл туда</div>
-</div>
-
 <div class="location-tabs">
 <button class="active" data-location="village" onclick="changeLocation('village')">🏡 Деревня</button>
 <button data-location="home" onclick="changeLocation('home')">🪟 Домик</button>
 <button data-location="forest" onclick="changeLocation('forest')">🌲 Лес</button>
 <button data-location="lake" onclick="changeLocation('lake')">🌙 Озеро</button>
+</div>
 </div>
 
 <div class="legend">
@@ -932,10 +931,13 @@ function drawIsoArchitecture(){
 }
 function drawWorld(){
 // Isometric ground plane: all world-space scenery is projected onto a single diamond map.
-ctx.save();ctx.transform(.42,.235,-.42,.235,180-210*.42,82);
+ctx.save();ctx.transform(.42,.235,-.42,.235,180,82);
 drawGround();drawScenicBackdrop();drawGroundDepth();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();drawLocationObjects();drawFootstepPuffs();
-const skyLabel=drawSkyCycle();drawNightLighting();drawIsoArchitecture();const weatherLabel=drawWeather();
+const skyLabel=drawSkyCycle();drawNightLighting();
+drawFlowerGift();drawActionMotion();drawFishingScene();drawRewardPop();
+const weatherLabel=drawWeather();
 ctx.restore();
+drawIsoArchitecture();
 let c=own(),other=otherType();
 function shadow(x,y,w=42){
  ctx.globalAlpha=.24;ctx.fillStyle="#101b18";ctx.beginPath();ctx.ellipse(x+22,y+72,w/2,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
@@ -960,7 +962,6 @@ function drawIsoAvatar(type,pos,phase,label,isOther=false){
 if(otherMember&&remote.location===locationNow)drawIsoAvatar(other,remotePose,performance.now()/180,otherMember.nickname||"ЛИКУСЯ",true);
 drawIsoAvatar(ownType(),ownPose,c.phase,member?.nickname||"ДИМКА");
 if(hugging)drawHugArms(ownPose,remotePose,hugElapsed);
-drawFlowerGift();drawActionMotion();drawFishingScene();drawRewardPop();
 if(Date.now()<hugUntil){
  const elapsed=(Date.now()-hugStart)/1000, midX=otherMember&&remote.location===locationNow?(c.x+remote.x)/2:c.x+18;
  const midY=otherMember&&remote.location===locationNow?(c.y+remote.y)/2:c.y;
@@ -1037,13 +1038,13 @@ function drawRewardPop(){
 canvas.setAttribute("aria-label","Изометрический пиксельный мир нашей деревни. Нажми на землю, чтобы персонаж пошёл туда.");
 canvas.addEventListener("click",async ev=>{
 if(!member||!world)return;
-if(locationNow==="home"){
-const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*360/r.width,y=(ev.clientY-r.top)*420/r.height;
-if(y<200&&x>35&&x<325){say("Фотографии смотри на общей фотостене ниже. ♡");return}
-}
 const r=canvas.getBoundingClientRect();
 const sx=(ev.clientX-r.left)*360/r.width,sy=(ev.clientY-r.top)*420/r.height;
 const dx=(sx-180)/.42,dy=(sy-82)/.235;
+if(locationNow==="home"){
+ const wx=(dx+dy)/2,wy=(dy-dx)/2;
+ if(wy<200&&wx>35&&wx<325){say("Фотографии смотри на общей фотостене ниже. ♡");return}
+}
 const x=clamp((dx+dy)/2,25,315),y=clamp((dy-dx)/2,65,365);
 if(sx<10||sx>350||sy<20||sy>390||Math.abs(dx)>390||Math.abs(dy)>470)return;
 let c=own();c.tx=x;c.ty=y;
@@ -1212,7 +1213,7 @@ function updateSceneActionHotspot(){
  const near=Math.hypot((c.x+22)-spot.x,(c.y+55)-spot.y)<94;
  if(!near){if(panel.dataset.visible!=="0"){panel.style.display="none";panel.dataset.visible="0"}return}
  panel.style.display="flex";panel.dataset.visible="1";
- panel.style.left=(spot.x/360*100)+"%";panel.style.top=(spot.y/420*100)+"%";
+ const projected=isoPoint(spot.x,spot.y);panel.style.left=(projected.x/360*100)+"%";panel.style.top=(projected.y/420*100)+"%";
  panel.style.transform=spot.x>=220?"translate(-100%,-100%)":"translate(-50%,-100%)";
 }
 function activityKindForLocation(loc){
