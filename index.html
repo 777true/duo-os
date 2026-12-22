@@ -95,7 +95,7 @@ header{padding:10px 4px 14px}
  background:#283c37;isolation:isolate;
 }
 .scene-wrap:after{content:"";position:absolute;inset:0;border:1px solid #ffffff25;border-radius:11px;pointer-events:none;box-shadow:inset 0 0 30px #111b1b66}
-canvas{width:100%;filter:saturate(1.12) contrast(1.035)}
+canvas{width:100%;filter:none}
 .scene-hint{position:absolute!important;top:8px!important;bottom:auto!important;left:50%!important;right:auto!important;inset-inline:auto!important;transform:translateX(-50%)!important;display:inline-flex!important;align-items:center;justify-content:center;width:fit-content!important;height:auto!important;min-height:0!important;max-width:calc(100% - 24px)!important;padding:6px 10px!important;box-sizing:border-box!important;white-space:normal;text-align:center;pointer-events:none!important;z-index:2;border:1px solid #ffffff25;border-radius:20px;background:#17231fc9;color:#f7ecd5;font-size:9px;line-height:1.25;backdrop-filter:blur(5px);text-shadow:none;box-shadow:0 3px 12px #0005}
 .location-tabs{gap:7px;margin-top:13px}
 button{cursor:pointer;transition:transform .16s,background .2s,border-color .2s,box-shadow .2s}
@@ -901,7 +901,7 @@ function drawSceneDetails(){
   }
  }
 }
-function isoPoint(x,y){return {x:180+(x-y)*.42,y:82+(x+y)*.235}}
+function isoPoint(x,y){return {x:180+(x-y)*.43,y:30+(x+y)*.47}}
 function isoPoly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>{const q=isoPoint(p[0],p[1]);if(!i)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}}
 function isoBuilding(x,y,w,h,depth,wall,side,roof){
  const a=isoPoint(x,y),b=isoPoint(x+w,y),c=isoPoint(x+w,y+depth),d=isoPoint(x,y+depth),lift=h*.42;
@@ -1008,7 +1008,7 @@ function drawIsoFireflies(){
 }
 function drawWorld(){
 // Isometric ground plane: all world-space scenery is projected onto a single diamond map.
-ctx.save();ctx.transform(.42,.235,-.42,.235,180,82);
+ctx.save();ctx.transform(.43,.47,-.43,.47,180,30);
 drawGround();drawScenicBackdrop();drawGroundDepth();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();drawLocationObjects();drawFootstepPuffs();
 const skyLabel=drawSkyCycle();drawNightLighting();
 drawFlowerGift();drawActionMotion();drawFishingScene();drawRewardPop();
@@ -1039,7 +1039,7 @@ function drawIsoAvatar(type,pos,phase,label,isOther=false){
 if(otherMember&&remote.location===locationNow)drawIsoAvatar(other,remotePose,performance.now()/180,otherMember.nickname||"ЛИКУСЯ",true);
 drawIsoAvatar(ownType(),ownPose,c.phase,member?.nickname||"ДИМКА");
 if(hugging)drawHugArms(ownPose,remotePose,hugElapsed);
-ctx.save();ctx.transform(.42,.235,-.42,.235,180,82);
+ctx.save();ctx.transform(.43,.47,-.43,.47,180,30);
 if(Date.now()<hugUntil){
  const elapsed=(Date.now()-hugStart)/1000, midX=otherMember&&remote.location===locationNow?(c.x+remote.x)/2:c.x+18;
  const midY=otherMember&&remote.location===locationNow?(c.y+remote.y)/2:c.y;
@@ -1084,7 +1084,8 @@ ctx.restore();
  }
 }
 function tick(now=performance.now()){
- const dt=lastFrameTime?Math.min(.05,(now-lastFrameTime)/1000):1/60;lastFrameTime=now;
+ if(lastFrameTime&&now-lastFrameTime<1000/30){animationFrame=requestAnimationFrame(tick);return}
+ const dt=lastFrameTime?Math.min(.05,(now-lastFrameTime)/1000):1/30;lastFrameTime=now;
  const c=own();
  if(c){
   const dx=c.tx-c.x,dy=c.ty-c.y,d=Math.hypot(dx,dy);
@@ -1119,7 +1120,7 @@ canvas.addEventListener("click",async ev=>{
 if(!member||!world)return;
 const r=canvas.getBoundingClientRect();
 const sx=(ev.clientX-r.left)*360/r.width,sy=(ev.clientY-r.top)*420/r.height;
-const dx=(sx-180)/.42,dy=(sy-82)/.235;
+const dx=(sx-180)/.43,dy=(sy-30)/.47;
 if(locationNow==="home"){
  const wx=(dx+dy)/2,wy=(dy-dx)/2;
  if(wy<200&&wx>35&&wx<325){say("Фотографии смотри на общей фотостене ниже. ♡");return}
