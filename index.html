@@ -183,6 +183,32 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 .scene-action button{min-width:90px;padding:9px 7px;font-size:9px}
 .scene-hint{z-index:4;top:8px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:70%;padding:5px 9px;border:1px solid #e5d4a455;border-radius:20px;background:#1b2b25bb;font-size:8px}
 @media(max-width:390px){.location-tabs{left:6px;bottom:7px;width:94px}.location-tabs button{min-height:32px}.scene-action{right:6px;bottom:7px;max-width:calc(100% - 112px)}}
+@media (min-width: 850px) and (orientation: landscape){
+html,body{width:100%;height:100%;overflow:hidden}body{background:#10131d;color:#f6e8d8}
+.app{width:100vw;height:100dvh;max-width:none;margin:0;padding:0;overflow:hidden}
+header{position:fixed;z-index:10;left:20px;top:17px;width:255px;height:78px;padding:10px 15px;border:1px solid #b99bc477;border-radius:17px;background:linear-gradient(135deg,#17182ce8,#29203be8);box-shadow:0 8px 30px #08091588;backdrop-filter:blur(12px)}
+.logo{font-size:27px;letter-spacing:2px;color:#fff0e7;text-shadow:0 2px 0 #75556b}.status{font-size:10px;padding:5px 8px;border:0;background:transparent;box-shadow:none;color:#a8d89c}
+#game{display:block;width:100%;height:100%}
+.counter{position:fixed;z-index:10;right:20px;top:17px;width:210px;height:78px;margin:0;padding:10px 17px;border:1px solid #b99bc477;border-radius:17px;background:linear-gradient(135deg,#17182ce8,#29203be8);box-shadow:0 8px 30px #08091588;backdrop-filter:blur(12px)}
+.counter>div:first-child{display:none}.counter>div:last-child{display:flex!important;align-items:center;gap:12px}.counter>div:last-child:before{content:"☾";font-size:36px;color:#ffd18b;text-shadow:0 0 20px #ffc36a}.days{font-size:28px;color:#fff0e4}.counter small{font-size:10px;color:#c7b8d2}
+.scene-wrap{position:fixed;z-index:1;inset:0;width:100vw;height:100dvh;margin:0;border:0;border-radius:0;background:#17202b;overflow:hidden}
+canvas{width:100%;height:100%;object-fit:fill;image-rendering:pixelated;filter:saturate(1.12) contrast(1.04)}
+.scene-hint{top:22px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:45%;padding:8px 13px;border:1px solid #d6b7d077;border-radius:14px;background:#1a1930bb;font-size:10px;backdrop-filter:blur(8px)}
+.location-tabs{position:absolute;z-index:5;left:20px;top:112px;width:162px;display:flex;flex-direction:column;gap:4px;padding:9px;border:1px solid #b99bc477;border-radius:16px;background:#1b1b31df;box-shadow:0 8px 28px #08091577;backdrop-filter:blur(10px)}
+.location-tabs button{min-height:45px;padding:10px 12px;text-align:left;font-size:12px;border:1px solid transparent;background:transparent;border-radius:10px}.location-tabs button.active{background:#59435e;border-color:#c49acb;color:#fff1e9}
+.scene-action{z-index:7;max-width:260px;min-height:0;padding:8px 10px;border:1px solid #d8b8ce99;border-radius:13px;background:#211b32ed;box-shadow:0 8px 25px #09091499}.scene-action-status{max-width:125px;font-size:10px}.scene-action button{min-width:112px;border-radius:9px;background:#8b6a87;color:#fff5ee;border-color:#d6b5d3;box-shadow:0 2px 0 #4d354d}
+.legend{display:none}
+#interactionPanel{position:fixed;z-index:8;right:20px;bottom:20px;width:270px;margin:0;padding:12px;border:1px solid #b99bc477;border-radius:16px;background:#1b1b31e8;box-shadow:0 8px 28px #08091588;backdrop-filter:blur(12px)}
+#interactionPanel .panel-title{font-size:10px;color:#e5c9e6}#interactionPanel .actions{grid-template-columns:1fr 1fr;gap:6px}#interactionPanel button{padding:10px 5px;font-size:10px;background:#383149;border-color:#746181}#interactionPanel .message{padding:7px;margin-top:7px;min-height:0;background:#29243a;font-size:9px}
+#activityPanel{position:fixed;z-index:8;right:20px;bottom:194px;width:270px;margin:0;padding:12px;border:1px solid #b99bc477;border-radius:16px;background:#1b1b31e8;box-shadow:0 8px 28px #08091588;backdrop-filter:blur(12px)}#activityPanel .panel-title{font-size:10px;color:#e5c9e6;margin-bottom:6px}#activityPanel .activity-desc{font-size:10px;line-height:1.4}
+#questPanel,#eventsPanel,#accountPanel{display:none}
+#photoPanel{position:fixed;z-index:9;left:20px;bottom:17px;width:min(500px,48vw);margin:0;padding:9px 11px;border:1px solid #b99bc477;border-radius:16px;background:#1b1b31e8;box-shadow:0 8px 28px #08091588;backdrop-filter:blur(12px)}
+#photoPanel .panel-title,#photoPanel .wall-label,#photoPanel>.message{display:none}#photoPanel .wall-grid{display:flex;gap:10px;max-height:none;overflow-x:auto;padding:0}#photoPanel .frame{flex:0 0 82px;padding:3px;background:#4b3b57;border:1px solid #b99bc4;border-radius:8px;box-shadow:none}#photoPanel .frame img{height:78px;border-radius:5px}#photoPanel .frame p{display:none}#photoPanel .trash-photo{width:21px;height:21px}
+#uploadPanel{position:fixed;z-index:12;left:20px;bottom:115px;width:270px;margin:0;padding:13px;border:1px solid #b99bc477;border-radius:15px;background:#1b1b31f5;display:none}#uploadPanel.open{display:block}
+#photoAddButton{position:fixed;z-index:11;left:435px;bottom:29px;width:68px;height:68px;border-radius:14px;background:#342b49;border:1px solid #b99bc4;font-size:30px}
+.footer{display:none}#login{position:relative;z-index:20;max-width:420px;margin:16vh auto;background:#211d32;border-color:#9c80aa}
+}
+@media(max-width:849px){#photoAddButton{display:none}}
 </style>
 </head>
 <body>
@@ -208,7 +234,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 </div>
 
 <div class="scene-wrap">
-<canvas id="world" width="720" height="840"></canvas>
+<canvas id="world" width="1440" height="840"></canvas>
 <div class="scene-action" id="sceneAction"><div class="scene-action-status" id="sceneActionStatus">Маленькое дело ждёт вас ♡</div><button id="activityButton" onclick="doActivity()">НАЧАТЬ</button></div>
 <div class="scene-hint" id="sceneHint">Нажми на землю, чтобы персонаж пошёл туда</div>
 <div class="location-tabs">
@@ -224,7 +250,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 <span><i class="dot" style="background:#eee5d3"></i> A · заяц</span>
 </div>
 
-<div class="panel">
+<div class="panel" id="interactionPanel">
 <div class="panel-title">✦ ВЗАИМОДЕЙСТВИЯ</div>
 <div class="actions">
 <button onclick="act('hug')">♡ Обняться</button>
@@ -235,19 +261,19 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 <div class="message" id="message">Добро пожаловать домой.</div>
 </div>
 
-<div class="panel">
+<div class="panel" id="questPanel">
 <div class="panel-title">✦ ЖИЗНЬ В ДЕРЕВНЕ · СЕГОДНЯ</div>
 <div class="quest-list" id="dailyQuests"></div>
 <div class="collection-line" id="collectionLine">Ваша общая коллекция только начинается. ♡</div>
 </div>
-<div class="panel">
+<div class="panel" id="activityPanel">
 <div class="panel-title">✦ ЧЕМ ЗАНЯТЬСЯ ЗДЕСЬ</div>
 <div class="activity-card">
 <div class="activity-top"><div class="activity-icon" id="activityIcon">🌼</div><div><div class="activity-name" id="activityName">Сад деревни</div><small id="activityPlace">ДЕРЕВНЯ</small></div></div>
 <div class="activity-desc" id="activityDesc">У деревни всегда найдётся маленькое дело.</div>
 </div>
 </div>
-<div class="panel">
+<div class="panel" id="photoPanel">
 <div class="panel-title">✦ НАША ФОТОСТЕНА</div>
 <div class="wall-label">♡ OUR LITTLE MEMORIES ♡</div>
 <div id="wall" class="wall-grid">
@@ -256,7 +282,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 <div class="message">Все фотографии общие. Удалить можно свои снимки, и они исчезнут с общей стены у вас обоих.</div>
 </div>
 
-<div class="panel">
+<div class="panel" id="uploadPanel">
 <div class="panel-title">▧ ДОБАВИТЬ ФОТОГРАФИЮ</div>
 <input id="photoFile" type="file" accept="image/*">
 <input id="caption" type="text" maxlength="180" placeholder="Подпись к фотографии">
@@ -264,17 +290,18 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 <div class="message" id="photoMessage">Пусть ваши воспоминания останутся в этом мире. ♡</div>
 </div>
 
-<div class="panel">
+<div class="panel" id="eventsPanel">
 <div class="panel-title">✉ ПОСЛЕДНИЕ СОБЫТИЯ</div>
 <div id="events" class="muted">Пока здесь тихо...</div>
 </div>
 
-<div class="panel">
+<div class="panel" id="accountPanel">
 <div class="panel-title">ВАШ АККАУНТ</div>
 <div id="memberInfo" class="muted"></div>
 <button style="margin-top:12px;width:100%" onclick="logout()">ВЫЙТИ ИЗ МИРА</button>
 </div>
 </main>
+<button id="photoAddButton" onclick="toggleUpload()">＋</button>
 <div class="footer">DUO//OS · TWO SOULS · ONE WORLD</div>
 </div>
 
@@ -331,6 +358,7 @@ lake:{icon:"🎣",name:"Рыбалка на озере",place:"ЛУННОЕ ОЗ
 };
 
 function el(id){return document.getElementById(id)}
+function toggleUpload(){const p=el("uploadPanel");p.classList.toggle("open");}
 function say(t){el("message").textContent=t}
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 function txt(t,x,y,s,c){ctx.fillStyle=c;ctx.font=s+"px monospace";ctx.fillText(t,x,y)}
@@ -901,7 +929,7 @@ function drawSceneDetails(){
   }
  }
 }
-function isoPoint(x,y){return {x:180+(x-y)*.43,y:30+(x+y)*.47}}
+function isoPoint(x,y){return {x:360+(x-y)*.86,y:30+(x+y)*.47}}
 function isoPoly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>{const q=isoPoint(p[0],p[1]);if(!i)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}}
 function isoBuilding(x,y,w,h,depth,wall,side,roof){
  const a=isoPoint(x,y),b=isoPoint(x+w,y),c=isoPoint(x+w,y+depth),d=isoPoint(x,y+depth),lift=h*.42;
@@ -1008,7 +1036,7 @@ function drawIsoFireflies(){
 }
 function drawWorld(){
 // Isometric ground plane: all world-space scenery is projected onto a single diamond map.
-ctx.save();ctx.transform(.43,.47,-.43,.47,180,30);
+ctx.save();ctx.transform(.86,.47,-.86,.47,360,30);
 drawGround();drawScenicBackdrop();drawGroundDepth();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();drawLocationObjects();drawFootstepPuffs();
 const skyLabel=drawSkyCycle();drawNightLighting();
 drawFlowerGift();drawActionMotion();drawFishingScene();drawRewardPop();
@@ -1039,7 +1067,7 @@ function drawIsoAvatar(type,pos,phase,label,isOther=false){
 if(otherMember&&remote.location===locationNow)drawIsoAvatar(other,remotePose,performance.now()/180,otherMember.nickname||"ЛИКУСЯ",true);
 drawIsoAvatar(ownType(),ownPose,c.phase,member?.nickname||"ДИМКА");
 if(hugging)drawHugArms(ownPose,remotePose,hugElapsed);
-ctx.save();ctx.transform(.43,.47,-.43,.47,180,30);
+ctx.save();ctx.transform(.86,.47,-.86,.47,360,30);
 if(Date.now()<hugUntil){
  const elapsed=(Date.now()-hugStart)/1000, midX=otherMember&&remote.location===locationNow?(c.x+remote.x)/2:c.x+18;
  const midY=otherMember&&remote.location===locationNow?(c.y+remote.y)/2:c.y;
@@ -1119,14 +1147,14 @@ canvas.setAttribute("aria-label","Изометрический пиксельн�
 canvas.addEventListener("click",async ev=>{
 if(!member||!world)return;
 const r=canvas.getBoundingClientRect();
-const sx=(ev.clientX-r.left)*360/r.width,sy=(ev.clientY-r.top)*420/r.height;
-const dx=(sx-180)/.43,dy=(sy-30)/.47;
+const sx=(ev.clientX-r.left)*720/r.width,sy=(ev.clientY-r.top)*420/r.height;
+const dx=(sx-360)/.86,dy=(sy-30)/.47;
 if(locationNow==="home"){
  const wx=(dx+dy)/2,wy=(dy-dx)/2;
  if(wy<200&&wx>35&&wx<325){say("Фотографии смотри на общей фотостене ниже. ♡");return}
 }
 const x=clamp((dx+dy)/2,25,315),y=clamp((dy-dx)/2,65,365);
-if(sx<10||sx>350||sy<20||sy>390||Math.abs(dx)>390||Math.abs(dy)>470)return;
+if(sx<5||sx>715||sy<8||sy>412||Math.abs(dx)>430||Math.abs(dy)>470)return;
 let c=own();c.tx=x;c.ty=y;
 const {error}=await db.from("world_events").insert({
 world_id:world.id,member_id:member.id,event_type:"move",
@@ -1293,7 +1321,7 @@ function updateSceneActionHotspot(){
  const near=Math.hypot((c.x+22)-spot.x,(c.y+55)-spot.y)<94;
  if(!near){if(panel.dataset.visible!=="0"){panel.style.display="none";panel.dataset.visible="0"}return}
  panel.style.display="flex";panel.dataset.visible="1";
- const projected=isoPoint(spot.x,spot.y);panel.style.left=(projected.x/360*100)+"%";panel.style.top=(projected.y/420*100)+"%";
+ const projected=isoPoint(spot.x,spot.y);panel.style.left=(projected.x/720*100)+"%";panel.style.top=(projected.y/420*100)+"%";
  panel.style.transform=projected.x>=220?"translate(-100%,-100%)":"translate(-50%,-100%)";
 }
 function activityKindForLocation(loc){
