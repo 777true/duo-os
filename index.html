@@ -311,6 +311,15 @@ rabbit:{x:220,y:300,tx:220,ty:300,phase:0}
 };
 let hugPair=false,hugFrom=null;
 let fishingState="idle",fishingTimer=null,fishingDeadline=0,treasureStep=0;
+const fishCatalog=[
+ {id:"minnow",name:"Пескарик",emoji:"🐟",rarity:"Обычная",weight:38},
+ {id:"carp",name:"Карп",emoji:"🐠",rarity:"Обычная",weight:27},
+ {id:"perch",name:"Окунь",emoji:"🐡",rarity:"Необычная",weight:17},
+ {id:"goldfish",name:"Золотая рыбка",emoji:"🐠",rarity:"Редкая",weight:9},
+ {id:"moonfish",name:"Лунная рыба",emoji:"🌙",rarity:"Очень редкая",weight:6},
+ {id:"crystal",name:"Хрустальный кои",emoji:"💎",rarity:"Легендарная",weight:3}
+];
+function pickFish(){const total=fishCatalog.reduce((n,f)=>n+f.weight,0);let r=Math.random()*total;for(const f of fishCatalog){r-=f.weight;if(r<=0)return f}return fishCatalog[0]}
 const activityInfo={
 village:{icon:"🌼",name:"Сад у колодца",place:"ДЕРЕВНЯ",desc:"Полейте клумбы и соберите семена для общего сада.",button:"ПОЛИТЬ И СОБРАТЬ СЕМЕНА",reward:"Семена для сада",emoji:"🌱"},
 home:{icon:"☕",name:"Домашнее чаепитие",place:"НАШ ДОМИК",desc:"Заварите две чашки чая. В журнале останется ещё один тёплый вечер.",button:"ЗАВАРИТЬ ЧАЙ",reward:"Чашка уюта",emoji:"🍵"},
@@ -1153,19 +1162,23 @@ function startHug(){
  hugStart=Date.now();hugUntil=hugStart+5200;hugPair=true;
 }
 function renderDailyLife(){
- const box=el("dailyQuests");if(!box)return;
- const now=new Date(),today=now.toDateString(),todays=eventsCache.filter(e=>new Date(e.created_at).toDateString()===today);
- const moves=new Set(todays.filter(e=>e.event_type==="move").map(e=>e.event_data?.location).filter(Boolean));
- const hugged=todays.some(e=>e.event_type==="hug"),didActivity=todays.some(e=>e.event_type==="activity");
- const quests=[
-  {done:moves.size>=2,icon:"🧭",title:"Исследователи",note:"Побывайте сегодня в двух разных местах."},
-  {done:hugged,icon:"💗",title:"Тёплые объятия",note:"Обнимитесь хотя бы один раз."},
-  {done:didActivity,icon:"✨",title:"Маленькое дело",note:"Выполните занятие в любой локации."}
- ];
- box.innerHTML="";quests.forEach(q=>{const row=document.createElement("div");row.className="quest"+(q.done?" done":"");const mark=document.createElement("div");mark.className="quest-mark";mark.textContent=q.done?"✓":q.icon;const copy=document.createElement("div");copy.className="quest-copy";const title=document.createElement("div");title.className="quest-title";title.textContent=q.title;const note=document.createElement("div");note.className="quest-note";note.textContent=q.done?"Выполнено сегодня ♡":q.note;const track=document.createElement("div");track.className="quest-track";const fill=document.createElement("div");fill.className="quest-fill";track.appendChild(fill);copy.append(title,note,track);row.append(mark,copy);box.appendChild(row)});
- const counts={};eventsCache.filter(e=>e.event_type==="activity").forEach(e=>{const k=e.event_data?.kind||"other";counts[k]=(counts[k]||0)+1});
- el("collectionLine").textContent="Общая коллекция: "+(counts.seeds||0)+" 🌱 семян · "+(counts.tea||0)+" 🍵 чаепитий · "+(counts.treasure||0)+" 🗝️ сокровищ · "+(counts.fish||0)+" 🐟 уловов";
+  const box=el("dailyQuests");if(!box)return;
+  const now=new Date(),today=now.toDateString(),todays=eventsCache.filter(e=>new Date(e.created_at).toDateString()===today);
+  const moves=new Set(todays.filter(e=>e.event_type==="move").map(e=>e.event_data?.location).filter(Boolean));
+  const hugged=todays.some(e=>e.event_type==="hug"),didActivity=todays.some(e=>e.event_type==="activity");
+  const catches=todays.filter(e=>e.event_type==="catch");
+  const quests=[
+   {done:moves.size>=2,icon:"🧭",title:"Исследователи",note:"Побывайте сегодня в двух разных местах."},
+   {done:hugged,icon:"💗",title:"Тёплые объятия",note:"Обнимитесь хотя бы один раз."},
+   {done:didActivity,icon:"✨",title:"Маленькое дело",note:"Выполните занятие в любой локации."},
+   {done:catches.length>=3,icon:"🎣",title:"Рыбацкий азарт",note:"Поймайте сегодня 3 рыбки · "+Math.min(catches.length,3)+"/3"}
+  ];
+  box.innerHTML="";quests.forEach(q=>{const row=document.createElement("div");row.className="quest"+(q.done?" done":"");const mark=document.createElement("div");mark.className="quest-mark";mark.textContent=q.done?"✓":q.icon;const copy=document.createElement("div");copy.className="quest-copy";const title=document.createElement("div");title.className="quest-title";title.textContent=q.title;const note=document.createElement("div");note.className="quest-note";note.textContent=q.done?"Выполнено сегодня ♡":q.note;const track=document.createElement("div");track.className="quest-track";const fill=document.createElement("div");fill.className="quest-fill";fill.style.width=(q.title==="Рыбацкий азарт"?Math.min(catches.length/3,1)*100:q.done?100:0)+"%";track.appendChild(fill);copy.append(title,note,track);row.append(mark,copy);box.appendChild(row)});
+  const counts={};eventsCache.filter(e=>e.event_type==="activity").forEach(e=>{const k=e.event_data?.kind||"other";counts[k]=(counts[k]||0)+1});
+  const allCatches=eventsCache.filter(e=>e.event_type==="catch"),discovered=new Set(allCatches.map(e=>e.event_data?.fishId).filter(Boolean));
+  el("collectionLine").textContent="Общее: "+(counts.seeds||0)+" 🌱 · "+(counts.tea||0)+" 🍵 · "+(counts.treasure||0)+" 🗝️ · "+allCatches.length+" 🎣 уловов · Бестиарий: "+discovered.size+"/"+fishCatalog.length+" видов";
 }
+
 function updateSceneActionHotspot(){
  const panel=el("sceneAction"),c=own();if(!panel)return;
  const spots={village:{x:305,y:356},home:{x:203,y:286},forest:{x:296,y:320},lake:{x:281,y:294}};
@@ -1185,20 +1198,24 @@ function isActivityCompleted(loc){
  return !!kind&&eventsCache.some(e=>e.event_type==="activity"&&e.event_data?.kind===kind);
 }
 function renderActivity(){
- const info=activityInfo[locationNow]||activityInfo.village;
- el("activityIcon").textContent=info.icon;el("activityName").textContent=info.name;el("activityPlace").textContent=info.place;el("activityDesc").textContent=info.desc;
- const b=el("activityButton"),status=el("sceneActionStatus");
- b.disabled=false;
- if(isActivityCompleted(locationNow)){
-  b.textContent="✓ УЖЕ ВЫПОЛНЕНО";b.disabled=true;status.textContent="Это задание уже завершено в вашем общем мире ♡";
-  return;
- }
- if(locationNow==="lake"&&fishingState==="waiting"){b.textContent="ЖДЁМ ПОКЛЁВКУ…";b.disabled=true;status.textContent="Поплавок на воде. Следи за ним внимательно…"}
- else if(locationNow==="lake"&&fishingState==="bite"){b.textContent="🎣 ПОДСЕЧЬ!";status.textContent="КЛЮЁТ! Поплавок ушёл под воду!"}
- else if(locationNow==="lake"){b.textContent="🎣 ЗАКИНУТЬ УДОЧКУ";status.textContent="Забрось удочку и дождись поклёвки."}
- else if(locationNow==="forest"){b.textContent=["🔎 ИСКАТЬ СЛЕДЫ","🌙 ПРОВЕРИТЬ ПЕНЬ","🗝️ ОТКРЫТЬ СУНДУК"][treasureStep];status.textContent=["В папоротнике могут быть следы…","На старом пне спрятана подсказка…","Кажется, сокровище совсем рядом!"][treasureStep]}
- else{b.textContent=info.button;status.textContent=locationNow==="village"?"Клумбы ждут заботы 🌼":"Дома пахнет свежим чаем ☕"}
+  const info=activityInfo[locationNow]||activityInfo.village;
+  el("activityIcon").textContent=info.icon;el("activityName").textContent=info.name;el("activityPlace").textContent=info.place;el("activityDesc").textContent=locationNow==="lake"?"Лови разные виды рыб, ищи редкие экземпляры и вместе заполняйте бестиарий. Рыбачить можно сколько угодно!":info.desc;
+  const b=el("activityButton"),status=el("sceneActionStatus");b.disabled=false;
+  if(locationNow==="lake"&&fishingState==="waiting"){b.textContent="ЖДЁМ ПОКЛЁВКУ…";b.disabled=true;status.textContent="Поплавок на воде. Следи за ним внимательно…"}
+  else if(locationNow==="lake"&&fishingState==="bite"){b.textContent="🎣 ПОДСЕЧЬ!";status.textContent="КЛЮЁТ! Поплавок ушёл под воду!"}
+  else if(locationNow==="lake"){const found=new Set(eventsCache.filter(e=>e.event_type==="catch").map(e=>e.event_data?.fishId).filter(Boolean));b.textContent="🎣 ЗАКИНУТЬ УДОЧКУ";status.textContent="Бестиарий: "+found.size+"/"+fishCatalog.length+" видов · попробуй поймать редкую!"}
+  else if(isActivityCompleted(locationNow)){b.textContent="✓ УЖЕ ВЫПОЛНЕНО";b.disabled=true;status.textContent="Это задание уже завершено в вашем общем мире ♡"}
+  else if(locationNow==="forest"){b.textContent=["🔎 ИСКАТЬ СЛЕДЫ","🌙 ПРОВЕРИТЬ ПЕНЬ","🗝️ ОТКРЫТЬ СУНДУК"][treasureStep];status.textContent=["В папоротнике могут быть следы…","На старом пне спрятана подсказка…","Кажется, сокровище совсем рядом!"][treasureStep]}
+  else{b.textContent=info.button;status.textContent=locationNow==="village"?"Клумбы ждут заботы 🌼":"Дома пахнет свежим чаем ☕"}
 }
+async function saveCatch(){
+ const fish=pickFish(),data={kind:"fish",fishId:fish.id,fishName:fish.name,rarity:fish.rarity,emoji:fish.emoji,by:member.nickname,location:"lake",message:member.nickname+" поймал(а) "+fish.name+" "+fish.emoji};
+ const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"catch",event_data:data});
+ if(error){say("Не удалось сохранить улов: "+error.message);return}
+ rewardPop={start:performance.now(),emoji:fish.emoji,label:(fish.rarity+" · "+fish.name).toUpperCase()};
+ say("Улов: "+fish.name+" · "+fish.rarity+" "+fish.emoji+" Бестиарий пополнен!");await refreshWorld();
+}
+
 async function saveActivity(kind,reward,emoji){
  if(eventsCache.some(e=>e.event_type==="activity"&&e.event_data?.kind===kind)){
   say("Это задание уже выполнено в вашем общем мире. ♡");renderActivity();return;
@@ -1220,7 +1237,7 @@ async function doActivity(){
    fishingState="waiting";renderActivity();say("Поплавок качается на воде… следи внимательно!");
    fishingTimer=setTimeout(()=>{fishingState="bite";fishingDeadline=Date.now()+1250;renderActivity();say("КЛЮЁТ! Быстрее нажми «Подсечь!» 🎣");fishingTimer=setTimeout(()=>{if(fishingState==="bite"){fishingState="idle";renderActivity();say("Рыбка сорвалась. Попробуем ещё раз!");}},1250)},1400);return;
   }
-  if(fishingState==="bite"&&Date.now()<=fishingDeadline){clearTimeout(fishingTimer);fishingState="idle";renderActivity();await saveActivity("fish","Поймали рыбку","🐟");return}
+  if(fishingState==="bite"&&Date.now()<=fishingDeadline){clearTimeout(fishingTimer);fishingState="idle";renderActivity();await saveCatch();return}
   return;
  }
  if(locationNow==="forest"){
