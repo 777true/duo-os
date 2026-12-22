@@ -291,7 +291,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let currentUser=null,member=null,world=null,otherMember=null;
 let refreshTimer=null,animationFrame=null,isRefreshing=false;
-let locationNow="village",eventsCache=[],photoCache=[];
+let locationNow="village",eventsCache=[],photoCache=[],positionRestored=false;
 let hugStart=0,hugUntil=0,lastHugId=null,remote={x:220,y:300,location:"village"};
 let footstepPuffs=[],lastFootstepStep=-1,rewardPop=null,lastFrameTime=0;
 let flowerGift=null,lastFlowerId=null,actionMotion=null;
@@ -1018,7 +1018,9 @@ document.querySelectorAll(".location-tabs button").forEach(b=>b.classList.toggle
 let starts={village:[125,300],home:[160,320],forest:[130,300],lake:[145,300]};
 let c=own();c.x=c.tx=starts[loc][0];c.y=c.ty=starts[loc][1];
 drawWorld();
-await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"move",event_data:{x:c.x,y:c.y,location:loc,by:member.nickname}});
+const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"move",event_data:{x:c.x,y:c.y,location:loc,by:member.nickname}});
+if(error)say("Не удалось сохранить переход: "+error.message);
+else await refreshWorld();
 say("Вы пришли: "+names[loc]+".");
 }
 
@@ -1035,7 +1037,7 @@ async function logout(){
 if(refreshTimer)clearInterval(refreshTimer);
 if(animationFrame)cancelAnimationFrame(animationFrame);
 await db.auth.signOut();
-currentUser=null;member=null;world=null;otherMember=null;
+currentUser=null;member=null;world=null;otherMember=null;positionRestored=false;
 el("game").classList.add("hidden");el("login").classList.remove("hidden");
 el("status").textContent="● OFFLINE";
 }
@@ -1057,10 +1059,11 @@ el("worldName").textContent=world.name;
 el("memberInfo").textContent=member.nickname+" · "+member.character_type;
 let start=new Date(world.relationship_start+"T00:00:00"),today=new Date();today.setHours(0,0,0,0);
 el("days").textContent=Math.max(0,Math.floor((today-start)/86400000));
-locationNow="village";fishingState="idle";hugPair=false;hugFrom=null;
+locationNow="village";positionRestored=false;fishingState="idle";hugPair=false;hugFrom=null;
 let c=own();c.x=c.tx=member.character_type==="rabbit"?220:125;c.y=c.ty=300;
 drawWorld();startAnimation();
 await refreshWorld();
+drawWorld();
 if(refreshTimer)clearInterval(refreshTimer);
 refreshTimer=setInterval(refreshWorld,3000);
 }
@@ -1245,11 +1248,26 @@ try{
 let {data:events,error:eventError}=await db.from("world_events").select("*").eq("world_id",world.id).order("created_at",{ascending:false}).limit(100);
 if(!eventError){
 eventsCache=events||[];
+const ownMove=eventsCache.find(e=>e.event_type==="move"&&e.member_id===member.id&&e.event_data);
+if(!positionRestored){
+ if(ownMove){
+  const d=ownMove.event_data,loc=names[d.location]?d.location:"village";
+  locationNow=loc;
+  const c=own();
+  c.x=c.tx=clamp(Number(d.x)|| (member.character_type==="rabbit"?220:125),25,315);
+  c.y=c.ty=clamp(Number(d.y)||300,65,365);
+ }else{
+  locationNow="village";
+  const c=own();c.x=c.tx=member.character_type==="rabbit"?220:125;c.y=c.ty=300;
+ }
+ positionRestored=true;
+ document.querySelectorAll(".location-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.location===locationNow));
+}
 renderDailyLife();renderActivity();
-let latestMove=eventsCache.find(e=>e.event_type==="move"&&e.member_id!==member.id);
+let latestMove=eventsCache.find(e=>e.event_type==="move"&&e.member_id!==member.id&&e.event_data);
 if(latestMove?.event_data){
 let d=latestMove.event_data;
-remote={x:Number(d.x)||220,y:Number(d.y)||300,location:d.location||"village"};
+remote={x:clamp(Number(d.x)||220,25,315),y:clamp(Number(d.y)||300,65,365),location:names[d.location]?d.location:"village"};
 }
 let newHug=eventsCache.find(e=>e.event_type==="hug"&&e.member_id!==member.id);
 if(newHug&&newHug.id!==lastHugId&&newHug.event_data?.location===locationNow){
