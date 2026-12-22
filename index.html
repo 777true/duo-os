@@ -241,6 +241,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 @keyframes gift-hover{50%{transform:translateY(-5px) scale(1.04)}}@keyframes envelope-float{50%{transform:translateY(-9px) rotate(-3deg)}}@keyframes envelope-burst{to{transform:scale(1.7) rotate(12deg);opacity:0;filter:blur(8px)}}@keyframes gift-reveal-pop{0%{transform:scale(.15) rotate(-18deg);opacity:0}70%{transform:scale(1.13) rotate(5deg);opacity:1}100%{transform:scale(1) rotate(0)}}@keyframes heart-throb{to{transform:scale(1.16)}}@keyframes sparkle-pulse{50%{opacity:.35;transform:scale(1.08)}}@keyframes gift-screen-glow{50%{box-shadow:0 0 95px #f5b5d955,inset 0 0 45px #f5b5d922}}
 .slot-reel b{opacity:0;animation:none!important}.slot-reel.stopped .reel-spin{display:none}.slot-reel.stopped b{opacity:1;animation:reel-final .25s both!important}
 @media(max-width:370px){.gift-shop-shell{padding:12px}.gift-item{padding:9px}.gift-item-art{height:60px;font-size:40px}.gift-item p{font-size:8px}.gift-shop-head h2{font-size:14px}}
+
+.gift-bouquet{animation:petal-bloom 1.4s cubic-bezier(.16,1.3,.3,1) both}.gift-teddy{animation:teddy-wiggle 1.8s ease-in-out infinite}.gift-stardust{animation:star-drift 2.2s ease-in-out infinite alternate}.gift-letter{font-size:clamp(120px,34vw,190px);animation:letter-unfold 1.2s ease both}
+@keyframes petal-bloom{0%{transform:scale(.1) rotate(-35deg);opacity:0}65%{transform:scale(1.2) rotate(12deg)}100%{transform:scale(1);opacity:1}}@keyframes teddy-wiggle{0%,100%{transform:rotate(-5deg) translateY(0)}50%{transform:rotate(5deg) translateY(-9px)}}@keyframes star-drift{0%{transform:scale(.85) rotate(-12deg)}100%{transform:scale(1.18) rotate(12deg);filter:drop-shadow(0 0 32px #fff0a8)}}@keyframes letter-unfold{0%{transform:perspective(500px) rotateX(90deg) scale(.5);opacity:0}100%{transform:perspective(500px) rotateX(0) scale(1);opacity:1}}
 </style>
 </head>
 <body>
@@ -1395,8 +1398,8 @@ async function recordCoinDelta(delta,reason){
 }
 const giftCatalog=[
  {id:"heart",name:"Огромное сердце",emoji:"💗",price:30,desc:"Гигантское сердце, вспышка розовых огней и дождь маленьких сердечек.",kind:"heart"},
- {id:"bouquet",name:"Букет нежности",emoji:"💐",price:50,desc:"Цветы раскрываются лепестками и остаются в вашей деревне.",kind:"bouquet"},
- {id:"teddy",name:"Плюшевый мишка",emoji:"🧸",price:75,desc:"Мягкий хранитель появится рядом с персонажем получателя.",kind:"teddy"},
+ {id:"bouquet",name:"Букет нежности",emoji:"💐",price:50,desc:"Букет раскроется на весь экран, а лепестки разлетятся вокруг.",kind:"bouquet"},
+ {id:"teddy",name:"Плюшевый мишка",emoji:"🧸",price:75,desc:"Мишка подпрыгнет и покачается на экране, оставляя тёплое настроение.",kind:"teddy"},
  {id:"letter",name:"Письмо с признанием",emoji:"💌",price:100,desc:"Личное письмо, которое можно перечитать в любой момент.",kind:"letter"},
  {id:"stardust",name:"Звёздный салют",emoji:"✨",price:150,desc:"Небо наполнится золотыми звёздами и искрами.",kind:"stardust"}
 ];
