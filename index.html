@@ -1285,7 +1285,7 @@ function renderActivity(){
   const info=activityInfo[locationNow]||activityInfo.village;
   updateCasinoAccess();
   el("casinoPanel").style.display=locationNow==="casino"?"block":"none";
-  if(locationNow==="casino"){el("sceneAction").style.display="none";renderCasinoBalance();return;} else {el("sceneAction").style.display="flex";}
+  if(locationNow==="casino"){el("sceneAction").style.display="none";renderCasinoBalance();return;} else {el("sceneAction").style.display="none";}
   el("activityIcon").textContent=info.icon;el("activityName").textContent=info.name;el("activityPlace").textContent=info.place;el("activityDesc").textContent=locationNow==="lake"?"Лови разные виды рыб, ищи редкие экземпляры и вместе заполняйте бестиарий. Рыбачить можно сколько угодно!":info.desc;
   const b=el("activityButton"),status=el("sceneActionStatus");b.disabled=false;
   if(locationNow==="lake"&&fishingState==="waiting"){b.textContent="ЖДЁМ ПОКЛЁВКУ…";b.disabled=true;status.textContent="Поплавок на воде. Следи за ним внимательно…"}
