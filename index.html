@@ -996,6 +996,16 @@ function drawIsoDetails(){
   const p=isoPoint(242,306);ctx.fillStyle="#76563d";ctx.fillRect(p.x-35,p.y-8,70,7);ctx.fillStyle="#c59c68";ctx.fillRect(p.x-33,p.y-12,66,4);for(let i=0;i<5;i++){ctx.fillStyle="#9b7955";ctx.fillRect(p.x-28+i*14,p.y-5,3,8)}
  }
 }
+function drawIsoFireflies(){
+ if(!isNight()&&locationNow!=="forest")return;
+ const t=performance.now()/1000,points=locationNow==="lake"?[[75,180],[118,160],[245,195],[286,245],[155,270],[205,145]]:[[55,245],[95,205],[265,220],[310,280],[170,330],[220,180],[38,315],[292,155]];
+ for(let i=0;i<points.length;i++){
+  const p=isoPoint(points[i][0]+Math.sin(t*.7+i)*5,points[i][1]+Math.cos(t*.8+i)*4),a=.35+.55*(.5+.5*Math.sin(t*2.6+i*1.7)),r=7+(i%3)*2;
+  const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,r);g.addColorStop(0,"#fff2b8aa");g.addColorStop(1,"#fff2b800");
+  ctx.globalAlpha=a;ctx.fillStyle=g;ctx.fillRect(p.x-r,p.y-r,r*2,r*2);ctx.fillStyle="#fff4c4";ctx.fillRect(p.x-1,p.y-1,2,2);
+ }
+ ctx.globalAlpha=1;
+}
 function drawWorld(){
 // Isometric ground plane: all world-space scenery is projected onto a single diamond map.
 ctx.save();ctx.transform(.42,.235,-.42,.235,180,82);
@@ -1004,7 +1014,7 @@ const skyLabel=drawSkyCycle();drawNightLighting();
 drawFlowerGift();drawActionMotion();drawFishingScene();drawRewardPop();
 const weatherLabel=drawWeather();
 ctx.restore();
-drawIsoArchitecture();drawIsoDetails();
+drawIsoDetails();drawIsoArchitecture();drawIsoFireflies();
 let c=own(),other=otherType();
 function shadow(x,y,w=42){
  ctx.globalAlpha=.24;ctx.fillStyle="#101b18";ctx.beginPath();ctx.ellipse(x+22,y+72,w/2,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
