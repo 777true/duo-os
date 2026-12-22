@@ -1490,7 +1490,7 @@ async function playCasino(game){
  if(game==="slots"){
   const reels=Array.from({length:3},()=>icons[Math.floor(Math.random()*icons.length)]);
   if(reels[0]===reels[1]&&reels[1]===reels[2])win=100;else if(reels[0]===reels[1]||reels[1]===reels[2]||reels[0]===reels[2])win=25;
-  html='<div class="slot-machine"><div class="slot-top">✦ LUCKY VILLAGE ✦</div><div class="slot-reels">'+reels.map((v,i)=>'<div class="slot-reel"><span class="reel-spin" style="--delay:'+i*'.22'+'s">'+icons[(icons.indexOf(v)+2)%5]+'</span><b>'+v+'</b></div>').join('')+'</div><div class="slot-lights">◆　✦　◆　✦　◆</div></div>';
+  html='<div class="slot-machine"><div class="slot-top">✦ LUCKY VILLAGE ✦</div><div class="slot-reels">'+reels.map(v=>'<div class="slot-reel"><span class="reel-spin">'+icons[Math.floor(Math.random()*icons.length)]+'</span><b>'+v+'</b></div>').join('')+'</div><div class="slot-lights">◆　✦　◆　✦　◆</div></div>';
   result=reels.join("  ");sfx("spin");message.textContent="Барабаны вращаются…";
  }else if(game==="dice"){
   const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);if(a===b)win=50;else if(a+b>=9)win=20;
@@ -1504,7 +1504,15 @@ async function playCasino(game){
   result="Твои карты: "+pv+" · Дилер: "+dv;sfx("card");message.textContent="Карты раздаются…";
  }
  table.innerHTML=html;table.classList.remove("casino-pop");void table.offsetWidth;table.classList.add("casino-pop");
- await casinoWait(game==="slots"?1650:game==="dice"?1350:1000);
+ if(game==="slots"){
+  const reelsEl=table.querySelectorAll(".slot-reel");
+  for(let i=0;i<reelsEl.length;i++){
+   await casinoWait(420);
+   reelsEl[i].classList.add("stopped");
+   const spin=reelsEl[i].querySelector(".reel-spin");if(spin)spin.style.animation="none";
+   sfx("click");
+  }
+ }else await casinoWait(game==="dice"?1350:1000);
  if(game==="blackjack"){
   const p=table.querySelector(".card-back");if(p){p.classList.remove("card-back");p.classList.add("card-flip");}
   const label=table.querySelector(".dealer-label");if(label)label.textContent="ДИЛЕР · "+result.split("Дилер: ")[1];
