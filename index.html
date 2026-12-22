@@ -401,7 +401,7 @@ rabbit:{x:220,y:300,tx:220,ty:300,phase:0}
 };
 let hugPair=false,hugFrom=null;
 let fishingState="idle",fishingTimer=null,fishingDeadline=0,treasureStep=0;
-let soundEnabled=false,musicEnabled=false,audioCtx=null,musicTimer=null,casinoCoins=Number(localStorage.getItem("duoCasinoCoins")||100);
+let soundEnabled=false,musicEnabled=false,audioCtx=null,musicTimer=null,casinoCoins=100,pendingGift=null,giftRevealBusy=false;
 const fishCatalog=[
  {id:"minnow",name:"Пескарик",emoji:"🐟",rarity:"Обычная",weight:38},
  {id:"carp",name:"Карп",emoji:"🐠",rarity:"Обычная",weight:27},
@@ -1374,7 +1374,90 @@ function updateCasinoAccess(){
  if(tab)tab.style.display=unlocked?"block":"none";
  if(!unlocked&&locationNow==="casino")changeLocation("village");
 }
-function renderCasinoBalance(){el("casinoBalance").textContent="Монеты: "+casinoCoins;localStorage.setItem("duoCasinoCoins",String(casinoCoins));}
+function walletHourKey(date=new Date()){return date.toISOString().slice(0,13);}
+function syncCasinoBalance(){
+ const hour=walletHourKey();
+ const earned=eventsCache.filter(e=>e.event_type==="coin"&&e.member_id===member?.id&&e.event_data?.hourKey===hour).reduce((n,e)=>n+Number(e.event_data?.delta||0),0);
+ casinoCoins=Math.max(0,100+earned);renderCasinoBalance();
+}
+function renderCasinoBalance(){
+ const label="Монеты: "+casinoCoins+" 🪙",c=el("casinoBalance");if(c)c.textContent=label;
+ const shop=el("shopBalance");if(shop)shop.textContent=casinoCoins+" 🪙";
+ const reset=el("walletReset");if(reset){const now=new Date();reset.textContent="Новое пополнение через "+(59-now.getUTCMinutes())+" мин. "+(59-now.getUTCSeconds())+" сек.";}
+}
+async function recordCoinDelta(delta,reason){
+ if(!member||!world||!delta)return true;
+ const hourKey=walletHourKey(),eventData={delta,hourKey,reason,by:member.nickname};
+ const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"coin",event_data:eventData});
+ if(error){say("Не удалось синхронизировать монеты: "+error.message);return false;}
+ eventsCache.unshift({event_type:"coin",member_id:member.id,event_data:eventData,created_at:new Date().toISOString()});
+ syncCasinoBalance();return true;
+}
+const giftCatalog=[
+ {id:"heart",name:"Огромное сердце",emoji:"💗",price:30,desc:"Гигантское сердце, вспышка розовых огней и дождь маленьких сердечек.",kind:"heart"},
+ {id:"bouquet",name:"Букет нежности",emoji:"💐",price:50,desc:"Цветы раскрываются лепестками и остаются в вашей деревне.",kind:"bouquet"},
+ {id:"teddy",name:"Плюшевый мишка",emoji:"🧸",price:75,desc:"Мягкий хранитель появится рядом с персонажем получателя.",kind:"teddy"},
+ {id:"letter",name:"Письмо с признанием",emoji:"💌",price:100,desc:"Личное письмо, которое можно перечитать в любой момент.",kind:"letter"},
+ {id:"stardust",name:"Звёздный салют",emoji:"✨",price:150,desc:"Небо наполнится золотыми звёздами и искрами.",kind:"stardust"}
+];
+function updateShopHotspot(){
+ const b=el("shopAction"),c=own();if(!b)return;
+ if(!member||locationNow!=="village"||!c){b.style.display="none";return}
+ const near=Math.hypot((c.x+22)-67,(c.y+55)-215)<88;
+ b.style.display=near?"block":"none";b.style.left=(68/360*100)+"%";b.style.top=(216/420*100)+"%";
+}
+function openGiftShop(){if(!otherMember){say("Подарки можно отправлять, когда второй игрок подключён к миру ♡");return;}renderGiftShop();el("giftShopModal").classList.remove("hidden");}
+function closeGiftShop(){el("giftShopModal").classList.add("hidden");}
+function renderGiftShop(){
+ const grid=el("giftGrid");if(!grid)return;grid.innerHTML="";
+ giftCatalog.forEach(g=>{
+  const card=document.createElement("article");card.className="gift-item";
+  card.innerHTML='<div class="gift-item-art">'+g.emoji+'</div><h3>'+g.name+'</h3><p>'+g.desc+'</p><div class="gift-buy-row"><b>'+g.price+' 🪙</b><button onclick="buyGift(\''+g.id+'\')" '+(casinoCoins<g.price?'disabled':'')+'>ПОДАРИТЬ</button></div>';
+  grid.appendChild(card);
+ });
+ renderCasinoBalance();
+}
+async function buyGift(id){
+ const g=giftCatalog.find(x=>x.id===id);if(!g||!member||!otherMember)return;
+ if(casinoCoins<g.price){say("Не хватает монет на этот подарок ♡");return;}
+ if(!await recordCoinDelta(-g.price,"gift:"+id))return;
+ const data={giftId:g.id,giftName:g.name,emoji:g.emoji,kind:g.kind,price:g.price,by:member.nickname,fromMemberId:member.id,toMemberId:otherMember.id,to:otherMember.nickname};
+ const {data:created,error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"gift",event_data:data}).select().single();
+ if(error){await recordCoinDelta(g.price,"refund:"+id);say("Подарок не отправился: "+error.message+" · монеты возвращены.");return;}
+ if(created)eventsCache.unshift(created);
+ renderGiftShop();sfx("reward");say("Подарок отправлен! "+g.emoji+" Он ждёт своего открытия ♡");closeGiftShop();
+}
+function queueIncomingGift(){
+ if(!member||pendingGift||!el("giftReceiveModal").classList.contains("hidden"))return;
+ const opened=new Set(eventsCache.filter(e=>e.event_type==="gift_open"&&e.event_data?.giftEventId).map(e=>e.event_data.giftEventId));
+ const gift=eventsCache.find(e=>e.event_type==="gift"&&e.event_data?.toMemberId===member.id&&!opened.has(e.id));
+ if(!gift)return;
+ pendingGift=gift;giftRevealBusy=false;
+ const g=giftCatalog.find(x=>x.id===gift.event_data?.giftId);
+ el("giftReceiveTitle").textContent=(gift.event_data?.by||"Твой человек")+" приготовил тебе подарок";
+ el("giftReceiveText").textContent="Внутри "+(g?.name||"кое-что особенное")+"…";
+ el("giftEnvelope").textContent="💌";el("giftEnvelope").className="gift-envelope";
+ el("giftRevealArt").innerHTML="";el("giftRevealButton").classList.remove("hidden");el("giftRevealButton").textContent="ОТКРЫТЬ КОНВЕРТ ♡";el("giftCloseButton").classList.add("hidden");
+ el("giftReceiveModal").classList.remove("hidden");
+}
+async function revealIncomingGift(){
+ if(!pendingGift||giftRevealBusy)return;giftRevealBusy=true;
+ const g=giftCatalog.find(x=>x.id===pendingGift.event_data?.giftId)||{emoji:pendingGift.event_data?.emoji||"🎁",name:pendingGift.event_data?.giftName||"Подарок"};
+ el("giftEnvelope").classList.add("envelope-open");el("giftRevealButton").classList.add("hidden");
+ await casinoWait(650);
+ el("giftReceiveCard").classList.add("gift-revealed");
+ el("giftReceiveTitle").textContent=g.name+"!";
+ el("giftReceiveText").textContent=(pendingGift.event_data?.by||"Твой человек")+" отправил(а) это тебе. ♡";
+ el("giftRevealArt").innerHTML='<div class="gift-big-art gift-'+(pendingGift.event_data?.kind||"heart")+'">'+g.emoji+'</div><div class="gift-sparkles">✦　♡　✧　♡　✦</div>';
+ el("giftCloseButton").classList.remove("hidden");sfx("win");
+ const giftId=pendingGift.id;
+ const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"gift_open",event_data:{giftEventId:giftId,by:member.nickname}});
+ if(!error)eventsCache.unshift({event_type:"gift_open",member_id:member.id,event_data:{giftEventId:giftId},created_at:new Date().toISOString()});
+}
+function closeIncomingGift(){
+ el("giftReceiveModal").classList.add("hidden");el("giftReceiveCard").classList.remove("gift-revealed");
+ pendingGift=null;giftRevealBusy=false;setTimeout(()=>queueIncomingGift(),250);
+}
 function getAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx;}
 function tone(freq,duration=.12,type="sine",volume=.045){
  if(!soundEnabled)return;try{const a=getAudio(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration);}catch(e){}
@@ -1401,7 +1484,7 @@ async function playCasino(game){
  if(casinoBusy)return;
  if(casinoCoins<10){el("casinoMessage").textContent="Монет не хватает. Найди новые сокровища и возвращайся!";sfx("lose");return;}
  casinoBusy=true;document.querySelectorAll(".casino-machine").forEach(b=>b.disabled=true);
- casinoCoins-=10;renderCasinoBalance();const table=el("casinoTable"),message=el("casinoMessage");
+ if(!await recordCoinDelta(-10,"casino:"+game)){casinoBusy=false;document.querySelectorAll(".casino-machine").forEach(b=>b.disabled=false);return;}const table=el("casinoTable"),message=el("casinoMessage");
  let win=0,result="",html="";
  const icons=["🍒","🍀","⭐","💎","🌙"];
  if(game==="slots"){
@@ -1427,7 +1510,7 @@ async function playCasino(game){
   const label=table.querySelector(".dealer-label");if(label)label.textContent="ДИЛЕР · "+result.split("Дилер: ")[1];
   sfx("card");await casinoWait(550);
  }
- casinoCoins+=win;renderCasinoBalance();
+ if(win)await recordCoinDelta(win,"casino-win:"+game);else renderCasinoBalance();
  message.textContent=result+(win?" · ПОБЕДА! +"+win+" 🪙":" · В этот раз без выигрыша.");
  if(win){table.classList.add("casino-win");sfx("win");}else sfx("lose");
  casinoBusy=false;document.querySelectorAll(".casino-machine").forEach(b=>b.disabled=false);
@@ -1468,7 +1551,7 @@ if(!positionRestored){
  positionRestored=true;
  document.querySelectorAll(".location-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.location===locationNow));
 }
-renderDailyLife();renderActivity();
+renderDailyLife();syncCasinoBalance();renderActivity();
 let latestMove=eventsCache.find(e=>e.event_type==="move"&&e.member_id!==member.id&&e.event_data);
 if(latestMove?.event_data){
 let d=latestMove.event_data;
@@ -1501,6 +1584,7 @@ if(e.event_type==="letter"){
 }else div.textContent=(e.event_data?.by||"Кто-то")+": "+(e.event_data?.message||e.event_type);
 container.appendChild(div);
 });
+queueIncomingGift();
 }
 let {data:photos,error:photoError}=await db.from("photos").select("*").eq("world_id",world.id).order("created_at",{ascending:false}).limit(100);
 if(!photoError){
