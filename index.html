@@ -171,6 +171,18 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 .scene-action-status{display:none}
 .scene-action button{min-width:0;max-width:172px;min-height:34px;padding:8px 10px;white-space:normal;line-height:1.2;border-radius:7px;font-size:9px}
 @media(max-width:390px){.scene-action{max-width:164px;padding:3px}.scene-action button{max-width:156px;min-height:32px;padding:7px 8px;font-size:8px}}
+
+/* DUO//OS 4V · ISOMETRIC WORLD */
+.scene-wrap{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#9fb99a 0%,#587b68 60%,#263d39 100%);border:4px solid #6f8067;border-radius:18px;box-shadow:0 0 0 2px #202a25,0 16px 34px #050b0a99}
+.scene-wrap canvas{position:relative;z-index:1;width:100%;height:auto;aspect-ratio:6/7;image-rendering:pixelated}
+.location-tabs{position:absolute;z-index:5;left:9px;bottom:10px;width:104px;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin:0;padding:6px;border:1px solid #e8d6a477;border-radius:13px;background:#1a2924d9;box-shadow:0 5px 16px #07100dbb;backdrop-filter:blur(5px)}
+.location-tabs button{min-height:36px;padding:5px 2px;border-radius:8px;background:#354b3cdd;border:1px solid #83977a;color:#f3e8cd;font-size:15px;line-height:1}
+.location-tabs button.active{background:#d4bd86;border-color:#f5e1ac;color:#27372b;box-shadow:inset 0 1px #fff5d5}
+.scene-action{z-index:6;left:auto;right:auto;bottom:10px;transform:none;max-width:calc(100% - 130px);padding:5px 7px;background:#1a2924eF}
+.scene-action-status{max-width:112px;font-size:8px}
+.scene-action button{min-width:90px;padding:9px 7px;font-size:9px}
+.scene-hint{z-index:4;top:8px;left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:70%;padding:5px 9px;border:1px solid #e5d4a455;border-radius:20px;background:#1b2b25bb;font-size:8px}
+@media(max-width:390px){.location-tabs{left:6px;bottom:7px;width:94px}.location-tabs button{min-height:32px}.scene-action{right:6px;bottom:7px;max-width:calc(100% - 112px)}}
 </style>
 </head>
 <body>
@@ -199,13 +211,12 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 <canvas id="world" width="720" height="840"></canvas>
 <div class="scene-action" id="sceneAction"><div class="scene-action-status" id="sceneActionStatus">Маленькое дело ждёт вас ♡</div><button id="activityButton" onclick="doActivity()">НАЧАТЬ</button></div>
 <div class="scene-hint" id="sceneHint">Нажми на землю, чтобы персонаж пошёл туда</div>
-</div>
-
 <div class="location-tabs">
 <button class="active" data-location="village" onclick="changeLocation('village')">🏡 Деревня</button>
 <button data-location="home" onclick="changeLocation('home')">🪟 Домик</button>
 <button data-location="forest" onclick="changeLocation('forest')">🌲 Лес</button>
 <button data-location="lake" onclick="changeLocation('lake')">🌙 Озеро</button>
+</div>
 </div>
 
 <div class="legend">
@@ -890,10 +901,46 @@ function drawSceneDetails(){
   }
  }
 }
+function isoPoint(x,y){return {x:180+(x-y)*.42,y:82+(x+y)*.235}}
+function isoPoly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>{const q=isoPoint(p[0],p[1]);if(!i)ctx.moveTo(q.x,q.y);else ctx.lineTo(q.x,q.y)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}}
+function isoBuilding(x,y,w,h,depth,wall,side,roof){
+ const a=isoPoint(x,y),b=isoPoint(x+w,y),c=isoPoint(x+w,y+depth),d=isoPoint(x,y+depth),lift=h*.42;
+ const at={x:a.x,y:a.y-lift},bt={x:b.x,y:b.y-lift},ct={x:c.x,y:c.y-lift},dt={x:d.x,y:d.y-lift};
+ function face(points,fill,stroke="#574638"){ctx.beginPath();points.forEach((p,i)=>{if(!i)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y)});ctx.closePath();ctx.fillStyle=fill;ctx.fill();ctx.strokeStyle=stroke;ctx.lineWidth=1.5;ctx.stroke()}
+ ctx.save();ctx.globalAlpha=.22;ctx.fillStyle="#13231c";ctx.beginPath();ctx.ellipse((a.x+c.x)/2,(a.y+c.y)/2+4,w*.34,5,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ face([a,b,bt,at],wall);face([b,c,ct,bt],side);
+ face([at,bt,ct,dt],roof,"#594b3d");
+ // Lit windows and a small timber door sit on the visible front wall.
+ const wx=at.x+(bt.x-at.x)*.24,wy=at.y+(bt.y-at.y)*.24;
+ ctx.fillStyle=isNight()?"#ffd98b":"#d8c99a";ctx.fillRect(wx-3,wy+5,7,7);
+ ctx.fillStyle="#76563d";ctx.fillRect(wx,wy+5,1,7);ctx.fillRect(wx-3,wy+8,7,1);
+ const dx=at.x+(bt.x-at.x)*.68,dy=at.y+(bt.y-at.y)*.68;
+ ctx.fillStyle="#493b30";ctx.fillRect(dx-4,dy+5,8,Math.max(8,lift*.48));
+ ctx.fillStyle="#c5a06e";ctx.fillRect(dx+1,dy+10,1,2);
+}function drawIsoArchitecture(){
+ if(locationNow==="village"){
+  isoBuilding(38,88,74,46,54,"#b58c68","#8b684f","#704e48");
+  isoBuilding(225,126,60,38,48,"#c4a47b","#967452","#8b5a50");
+  // Little market awning and a stone well.
+  const p=isoPoint(246,208);ctx.fillStyle="#73583f";ctx.fillRect(p.x-13,p.y-17,27,17);ctx.fillStyle="#d8b27b";ctx.fillRect(p.x-15,p.y-20,31,5);ctx.fillStyle="#9f7652";ctx.fillRect(p.x-4,p.y-15,8,15);
+  const w=isoPoint(168,274);ctx.fillStyle="#78644c";ctx.fillRect(w.x-8,w.y-8,16,8);ctx.fillStyle="#b6a17b";ctx.fillRect(w.x-6,w.y-13,12,5);ctx.fillStyle="#6ca3a0";ctx.fillRect(w.x-4,w.y-11,8,3);
+ }else if(locationNow==="home"){
+  isoBuilding(85,104,112,65,58,"#c5a17b","#967452","#76534b");
+ }else if(locationNow==="forest"){
+  const p=isoPoint(205,230);ctx.fillStyle="#72533d";ctx.fillRect(p.x-15,p.y-15,30,15);ctx.fillStyle="#a17a4f";ctx.fillRect(p.x-18,p.y-19,36,6);ctx.fillStyle="#f1d08a";ctx.fillRect(p.x-3,p.y-14,6,5);
+ }else if(locationNow==="lake"){
+  const p=isoPoint(240,304);ctx.fillStyle="#76563d";ctx.fillRect(p.x-37,p.y-7,75,7);ctx.fillStyle="#c49b67";ctx.fillRect(p.x-32,p.y-10,65,3);for(let i=0;i<5;i++){ctx.fillStyle="#9b7955";ctx.fillRect(p.x-29+i*14,p.y-5,3,7)}
+ }
+}
 function drawWorld(){
-drawGround();drawScenicBackdrop();drawGroundDepth();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();drawLocationObjects();
-drawFootstepPuffs();
-const skyLabel=drawSkyCycle();drawNightLighting();const weatherLabel=drawWeather();
+// Isometric ground plane: all world-space scenery is projected onto a single diamond map.
+ctx.save();ctx.transform(.42,.235,-.42,.235,180,82);
+drawGround();drawScenicBackdrop();drawGroundDepth();drawEvents();drawAtmosphere();drawNatureAnimations();drawSceneDetails();drawLocationObjects();drawFootstepPuffs();
+const skyLabel=drawSkyCycle();drawNightLighting();
+drawFlowerGift();drawActionMotion();drawFishingScene();drawRewardPop();
+const weatherLabel=drawWeather();
+ctx.restore();
+drawIsoArchitecture();
 let c=own(),other=otherType();
 function shadow(x,y,w=42){
  ctx.globalAlpha=.24;ctx.fillStyle="#101b18";ctx.beginPath();ctx.ellipse(x+22,y+72,w/2,5,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;
@@ -909,16 +956,16 @@ if(hugging){
  ownPose={x:hugFrom.own.x+(cx-23-hugFrom.own.x)*ease,y:hugFrom.own.y+(cy-hugFrom.own.y)*ease-Math.max(0,Math.sin(hugElapsed*5))*1.8};
  remotePose={x:hugFrom.remote.x+(cx+7-hugFrom.remote.x)*ease,y:hugFrom.remote.y+(cy-hugFrom.remote.y)*ease-Math.max(0,Math.sin(hugElapsed*5+1))*1.8};
 }
-if(otherMember&&remote.location===locationNow){
- shadow(remotePose.x,remotePose.y);
- if(hugging)drawHugCharacter(other,remotePose.x,remotePose.y,performance.now()/180,1,hugElapsed);else drawCharacter(other,remotePose.x,remotePose.y,performance.now()/180);
- txt(otherMember.nickname||"ЛИКУСЯ",remotePose.x+2,remotePose.y-29,7,"#fff0d7");
+function drawIsoAvatar(type,pos,phase,label,isOther=false){
+ const p=isoPoint(pos.x+22,pos.y+72),ax=p.x-22,ay=p.y-72;
+ ctx.save();ctx.globalAlpha=.25;ctx.fillStyle="#14241d";ctx.beginPath();ctx.ellipse(p.x,p.y+2,15,4,0,0,Math.PI*2);ctx.fill();ctx.restore();
+ if(hugging)drawHugCharacter(type,ax,ay,phase,isOther?1:-1,hugElapsed);else drawCharacter(type,ax,ay,phase);
+ txt(label,ax+2,ay-8,7,"#fff0d7");
 }
-shadow(ownPose.x,ownPose.y);
-if(hugging)drawHugCharacter(ownType(),ownPose.x,ownPose.y,c.phase,-1,hugElapsed);else drawCharacter(ownType(),ownPose.x,ownPose.y,c.phase);
-txt(member?.nickname||"ДИМКА",ownPose.x+2,ownPose.y-29,7,"#fff0d7");
+if(otherMember&&remote.location===locationNow)drawIsoAvatar(other,remotePose,performance.now()/180,otherMember.nickname||"ЛИКУСЯ",true);
+drawIsoAvatar(ownType(),ownPose,c.phase,member?.nickname||"ДИМКА");
 if(hugging)drawHugArms(ownPose,remotePose,hugElapsed);
-drawFlowerGift();drawActionMotion();drawFishingScene();drawRewardPop();
+ctx.save();ctx.transform(.42,.235,-.42,.235,180,82);
 if(Date.now()<hugUntil){
  const elapsed=(Date.now()-hugStart)/1000, midX=otherMember&&remote.location===locationNow?(c.x+remote.x)/2:c.x+18;
  const midY=otherMember&&remote.location===locationNow?(c.y+remote.y)/2:c.y;
@@ -947,6 +994,7 @@ if(Date.now()<hugUntil){
   ctx.globalAlpha=1;
  }
 }
+ctx.restore();
  updateSceneActionHotspot();
  // Scene title plaque
  rect(9,8,105,18,"#182722bb");rect(9,8,2,18,"#e2c99a");
@@ -992,16 +1040,18 @@ function drawRewardPop(){
  ctx.restore();
 }
 
-canvas.setAttribute("aria-label","Пиксельный мир нашей деревни. Нажми на землю, чтобы персонаж пошёл туда.");
+canvas.setAttribute("aria-label","Изометрический пиксельный мир нашей деревни. Нажми на землю, чтобы персонаж пошёл туда.");
 canvas.addEventListener("click",async ev=>{
 if(!member||!world)return;
-if(locationNow==="home"){
-const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)*360/r.width,y=(ev.clientY-r.top)*420/r.height;
-if(y<200&&x>35&&x<325){say("Фотографии смотри на общей фотостене ниже. ♡");return}
-}
 const r=canvas.getBoundingClientRect();
-const x=clamp((ev.clientX-r.left)*360/r.width,25,315);
-const y=clamp((ev.clientY-r.top)*420/r.height,65,365);
+const sx=(ev.clientX-r.left)*360/r.width,sy=(ev.clientY-r.top)*420/r.height;
+const dx=(sx-180)/.42,dy=(sy-82)/.235;
+if(locationNow==="home"){
+ const wx=(dx+dy)/2,wy=(dy-dx)/2;
+ if(wy<200&&wx>35&&wx<325){say("Фотографии смотри на общей фотостене ниже. ♡");return}
+}
+const x=clamp((dx+dy)/2,25,315),y=clamp((dy-dx)/2,65,365);
+if(sx<10||sx>350||sy<20||sy>390||Math.abs(dx)>390||Math.abs(dy)>470)return;
 let c=own();c.tx=x;c.ty=y;
 const {error}=await db.from("world_events").insert({
 world_id:world.id,member_id:member.id,event_type:"move",
@@ -1168,7 +1218,7 @@ function updateSceneActionHotspot(){
  const near=Math.hypot((c.x+22)-spot.x,(c.y+55)-spot.y)<94;
  if(!near){if(panel.dataset.visible!=="0"){panel.style.display="none";panel.dataset.visible="0"}return}
  panel.style.display="flex";panel.dataset.visible="1";
- panel.style.left=(spot.x/360*100)+"%";panel.style.top=(spot.y/420*100)+"%";
+ const projected=isoPoint(spot.x,spot.y);panel.style.left=(projected.x/360*100)+"%";panel.style.top=(projected.y/420*100)+"%";
  panel.style.transform=spot.x>=220?"translate(-100%,-100%)":"translate(-50%,-100%)";
 }
 function activityKindForLocation(loc){
