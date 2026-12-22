@@ -12,6 +12,30 @@ function isoPoint(x,y){return {x:80+x*1.55,y:90+y*.72}}
 function drawWorld(){
  const t=performance.now()/1000,night=isNight();
  const grad=ctx.createLinearGradient(0,0,0,420);grad.addColorStop(0,night?"#25243c":"#617d69");grad.addColorStop(.58,night?"#344252":"#78966d");grad.addColorStop(1,night?"#263449":"#405c49");ctx.fillStyle=grad;ctx.fillRect(0,0,720,420);
+ if(locationNow==="home"){
+  ctx.fillStyle="#59483f";ctx.fillRect(35,25,650,365);ctx.fillStyle="#b18c6b";ctx.fillRect(48,38,624,340);
+  ctx.fillStyle="#d8c29e";ctx.fillRect(60,50,600,315);
+  for(let y=55;y<360;y+=24)for(let x=65;x<655;x+=42){ctx.fillStyle=(x/42+y/24)%2?"#c5ad8b":"#d7c19d";ctx.fillRect(x,y,38,20)}
+  ctx.fillStyle="#755641";ctx.fillRect(95,85,180,112);ctx.fillStyle="#f1c985";ctx.fillRect(104,94,162,94);ctx.fillStyle="#8a6c58";ctx.fillRect(181,94,4,94);ctx.fillRect(104,138,162,4);
+  ctx.fillStyle="#6a4b3b";ctx.fillRect(345,235,180,75);ctx.fillStyle="#a17a55";ctx.fillRect(333,224,205,20);ctx.fillStyle="#6b4d3d";ctx.fillRect(357,305,12,35);ctx.fillRect(502,305,12,35);
+  ctx.fillStyle="#9c6d62";ctx.fillRect(200,265,190,75);ctx.fillStyle="#d0a08a";ctx.fillRect(210,275,170,55);
+  ctx.fillStyle="#604736";ctx.fillRect(575,82,42,150);ctx.fillStyle="#c7a46e";ctx.fillRect(582,89,28,133);ctx.fillStyle="#f3d9a0";ctx.fillRect(588,96,16,40);
+  ctx.fillStyle="#493a32";ctx.fillRect(0,0,720,24);ctx.fillRect(0,390,720,30);
+ }else if(locationNow==="forest"){
+  ctx.fillStyle="#263e35";ctx.fillRect(0,0,720,420);
+  for(let i=0;i<34;i++){let x=(i*83)%740-10,y=25+(i*41)%190;ctx.fillStyle=["#203b32","#31513c","#416345"][i%3];ctx.beginPath();ctx.arc(x,y,30+(i%4)*8,0,Math.PI*2);ctx.fill();ctx.fillStyle="#71875b";ctx.fillRect(x-12,y-18,8,4)}
+  ctx.fillStyle="#52724c";ctx.beginPath();ctx.moveTo(260,420);ctx.lineTo(460,420);ctx.lineTo(390,120);ctx.lineTo(315,120);ctx.closePath();ctx.fill();
+  for(let i=0;i<20;i++){let x=280+(i*37)%165,y=155+(i*53)%250;ctx.fillStyle="#b09a78";ctx.fillRect(x,y,20,8);ctx.fillStyle="#d0bd9b";ctx.fillRect(x+3,y,9,2)}
+  for(let i=0;i<8;i++){let x=60+i*83,y=320+(i%3)*20;ctx.fillStyle="#6b4a39";ctx.fillRect(x,y,38,15);ctx.fillStyle="#987052";ctx.fillRect(x-3,y-5,44,8)}
+ }else if(locationNow==="lake"){
+  ctx.fillStyle="#3c5960";ctx.fillRect(0,0,720,420);
+  ctx.fillStyle="#547c83";ctx.beginPath();ctx.moveTo(0,170);ctx.lineTo(720,100);ctx.lineTo(720,420);ctx.lineTo(0,420);ctx.closePath();ctx.fill();
+  for(let i=0;i<90;i++){let x=(i*67)%720,y=170+(i*43)%245;ctx.fillStyle=i%2?"#9ac0b4":"#d2c19b";ctx.globalAlpha=.22+(i%4)*.08;ctx.fillRect(x,y,14+(i%5)*5,2)}
+  ctx.globalAlpha=1;
+  for(let i=0;i<12;i++){let x=i*68-15,y=100+(i%3)*17;ctx.fillStyle="#294637";ctx.beginPath();ctx.arc(x,y,30+(i%3)*8,0,Math.PI*2);ctx.fill()}
+  ctx.fillStyle="#614735";ctx.fillRect(370,300,235,16);ctx.fillStyle="#a17a55";for(let i=0;i<12;i++)ctx.fillRect(375+i*19,299,14,20);
+  ctx.fillStyle="#4b3939";ctx.beginPath();ctx.ellipse(625,355,55,22,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#9b704f";ctx.beginPath();ctx.ellipse(625,349,49,17,0,0,Math.PI*2);ctx.fill();
+ }else{
  // deep forest canopy
  for(let i=0;i<34;i++){let x=(i*79)%760-20,y=18+(i*37)%120,r=24+(i%4)*8;ctx.fillStyle=["#243a35","#31483b","#405741","#4d6345"][i%4];ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#71845a";ctx.globalAlpha=.35;ctx.fillRect(x-9,y-r+8,15,4);ctx.globalAlpha=1}
  // grass floor with clustered flowers and grass pixels
@@ -46,6 +70,7 @@ function drawWorld(){
  ctx.strokeStyle="#4c3a3b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(585,20);ctx.lineTo(585,112);ctx.moveTo(625,20);ctx.lineTo(625,112);ctx.stroke();ctx.fillStyle="#9b704e";ctx.fillRect(574,111,62,7);
  ctx.fillStyle="#73533e";ctx.fillRect(400,212,90,12);ctx.fillRect(410,224,6,29);ctx.fillRect(476,224,6,29);ctx.fillStyle="#b58a62";ctx.fillRect(404,205,83,9);
  for(let i=0;i<110;i++){let x=(i*61)%720,y=255+(i*37)%160;ctx.fillStyle=["#e9b1b2","#f2d18a","#e8e2c7","#c7a6d7"][i%4];ctx.fillRect(x,y,3,3);ctx.fillStyle="#54794e";ctx.fillRect(x+1,y+3,2,4)}
+ }
  // characters follow world coordinates, retaining shared positions
  function avatar(type,pos,phase,label){const p=isoPoint(pos.x,pos.y);ctx.save();ctx.translate(p.x-28,p.y-48);ctx.scale(1.15,1.15);drawCharacter(type,0,0,phase);ctx.restore();txt(label,p.x,p.y-55,9,"#fff0e6")}
  let c=own();let other=otherType();if(otherMember&&remote.location===locationNow)avatar(other,{x:remote.x,y:remote.y},performance.now()/180,otherMember.nickname||"ЛИКУСЯ");avatar(ownType(),{x:c.x,y:c.y},c.phase,member?.nickname||"ДИМКА");
