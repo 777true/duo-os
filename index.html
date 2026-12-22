@@ -6,7 +6,56 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#171a20">
 <title>DUO//OS</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
+/* REFERENCE SCENE RENDERER: one coherent 720x420 landscape world */
+function isoPoint(x,y){return {x:80+x*1.55,y:90+y*.72}}
+function drawWorld(){
+ const t=performance.now()/1000,night=isNight();
+ const grad=ctx.createLinearGradient(0,0,0,420);grad.addColorStop(0,night?"#25243c":"#617d69");grad.addColorStop(.58,night?"#344252":"#78966d");grad.addColorStop(1,night?"#263449":"#405c49");ctx.fillStyle=grad;ctx.fillRect(0,0,720,420);
+ // deep forest canopy
+ for(let i=0;i<34;i++){let x=(i*79)%760-20,y=18+(i*37)%120,r=24+(i%4)*8;ctx.fillStyle=["#243a35","#31483b","#405741","#4d6345"][i%4];ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.fillStyle="#71845a";ctx.globalAlpha=.35;ctx.fillRect(x-9,y-r+8,15,4);ctx.globalAlpha=1}
+ // grass floor with clustered flowers and grass pixels
+ ctx.fillStyle=night?"#33483e":"#789568";ctx.fillRect(0,128,720,292);
+ for(let i=0;i<240;i++){let x=(i*97)%720,y=135+(i*53)%280;ctx.fillStyle=i%3?"#8da36c":"#526f50";ctx.fillRect(x,y,3+(i%3),2);if(i%7===0){ctx.fillStyle=["#e9b4b1","#f0d18a","#d8c0e8"][i%3];ctx.fillRect(x+2,y-3,3,3)}}
+ // winding stone path
+ ctx.fillStyle="#8b796d";ctx.beginPath();ctx.moveTo(270,420);ctx.lineTo(420,420);ctx.lineTo(385,326);ctx.lineTo(445,270);ctx.lineTo(380,225);ctx.lineTo(315,250);ctx.lineTo(340,315);ctx.closePath();ctx.fill();
+ for(let i=0;i<38;i++){let x=280+(i*43)%155,y=250+(i*31)%170;ctx.fillStyle=i%2?"#b5a18a":"#c5ad91";ctx.fillRect(x,y,18+(i%3)*5,8);ctx.fillStyle="#796b63";ctx.fillRect(x+2,y+7,14,1)}
+ // lake, shore and reflections
+ ctx.fillStyle="#334d60";ctx.beginPath();ctx.moveTo(520,175);ctx.lineTo(720,135);ctx.lineTo(720,420);ctx.lineTo(475,420);ctx.lineTo(500,320);ctx.closePath();ctx.fill();ctx.fillStyle=night?"#50647c":"#6c9b9b";ctx.globalAlpha=.7;ctx.beginPath();ctx.moveTo(560,185);ctx.lineTo(720,150);ctx.lineTo(720,390);ctx.lineTo(540,370);ctx.closePath();ctx.fill();ctx.globalAlpha=1;
+ for(let i=0;i<45;i++){let x=530+(i*47)%190,y=200+(i*29)%205;ctx.fillStyle=i%2?"#a8c3b4":"#d4bd9b";ctx.globalAlpha=.28+(i%4)*.1;ctx.fillRect(x,y,8+(i%4)*3,1)}ctx.globalAlpha=1;
+ // cottage silhouette, stone foundation, timber walls and steep roof
+ ctx.fillStyle="#26302b";ctx.fillRect(80,140,220,150);ctx.fillStyle="#8b684e";ctx.fillRect(93,150,190,126);ctx.fillStyle="#b18a67";ctx.fillRect(103,158,168,112);ctx.fillStyle="#59483f";ctx.beginPath();ctx.moveTo(68,160);ctx.lineTo(175,63);ctx.lineTo(315,151);ctx.lineTo(297,171);ctx.lineTo(175,99);ctx.lineTo(85,180);ctx.closePath();ctx.fill();ctx.fillStyle="#76546a";ctx.beginPath();ctx.moveTo(78,154);ctx.lineTo(175,53);ctx.lineTo(321,143);ctx.lineTo(308,158);ctx.lineTo(175,83);ctx.lineTo(89,171);ctx.closePath();ctx.fill();
+ for(let i=0;i<12;i++){ctx.strokeStyle=i%2?"#a27a72":"#493b45";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(175+i*10,62+i*6);ctx.lineTo(90+i*7,155+i*2);ctx.stroke()}
+ ctx.fillStyle="#4a3734";ctx.fillRect(111,185,42,55);ctx.fillRect(220,179,34,54);ctx.fillStyle=night?"#ffd38b":"#e7c68b";ctx.fillRect(115,189,34,46);ctx.fillRect(224,183,26,44);ctx.fillStyle="#644c43";for(let x of [130,236]){ctx.fillRect(x,188,3,48);ctx.fillRect(x-14,208,29,3)}ctx.fillStyle="#503d35";ctx.fillRect(170,204,36,70);ctx.fillStyle="#c49b6a";ctx.fillRect(198,235,3,4);
+ // porch steps and railing
+ ctx.fillStyle="#654a3b";ctx.fillRect(151,275,105,12);ctx.fillStyle="#a17a55";ctx.fillRect(143,286,122,10);ctx.fillStyle="#79593e";ctx.fillRect(132,297,143,11);ctx.fillStyle="#b38a60";ctx.fillRect(137,308,135,6);
+ // large trees, layered pixel crowns
+ function treeAt(x,y,k=1){ctx.fillStyle="#594638";ctx.fillRect(x-5*k,y-34*k,10*k,38*k);ctx.fillStyle="#9a7650";ctx.fillRect(x-1*k,y-29*k,3*k,29*k);for(let j=0;j<7;j++){let a=j%3;ctx.fillStyle=["#294b3b","#3c6348","#52744e"][a];ctx.beginPath();ctx.arc(x+(j-3)*12*k,y-48*k+(j%2)*8*k,(17+(j%3)*3)*k,0,Math.PI*2);ctx.fill()}ctx.fillStyle="#91a96a";ctx.fillRect(x-18*k,y-61*k,5*k,3*k);ctx.fillRect(x+12*k,y-50*k,4*k,3*k)}
+ treeAt(430,220,1.5);treeAt(665,250,1.35);treeAt(28,255,1.1);
+ // fence follows the lake bank
+ for(let i=0;i<9;i++){let x=365+i*31,y=280+(i*13)%48;ctx.fillStyle="#644638";ctx.fillRect(x,y,7,48);ctx.fillStyle="#b08059";ctx.fillRect(x-2,y,11,5);ctx.fillRect(x+1,y+12,3,3)}ctx.strokeStyle="#956c4c";ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(368,291);ctx.lineTo(640,322);ctx.stroke();ctx.beginPath();ctx.moveTo(368,308);ctx.lineTo(640,339);ctx.stroke();
+ // dock and rowboat
+ ctx.fillStyle="#4f3a35";ctx.fillRect(505,330,145,16);ctx.fillRect(520,345,120,13);ctx.fillStyle="#a47b55";for(let i=0;i<7;i++)ctx.fillRect(510+i*19,329,15,28);ctx.fillStyle="#76543d";ctx.fillRect(536,357,5,45);ctx.fillRect(628,357,5,45);
+ ctx.fillStyle="#4b3939";ctx.beginPath();ctx.ellipse(667,377,43,17,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#9b704f";ctx.beginPath();ctx.ellipse(667,372,39,13,0,0,Math.PI*2);ctx.fill();ctx.fillStyle="#533e39";ctx.fillRect(650,365,3,14);ctx.fillRect(680,365,3,14);
+ // stone well and mailbox
+ ctx.fillStyle="#6e6a62";ctx.fillRect(58,326,50,37);ctx.fillStyle="#a79b88";ctx.fillRect(54,320,58,8);ctx.fillStyle="#4c4a4b";ctx.fillRect(63,330,40,25);ctx.fillStyle="#8d6a4e";ctx.fillRect(77,294,4,29);ctx.fillRect(48,291,34,5);ctx.fillStyle="#a35e62";ctx.fillRect(290,306,20,36);ctx.fillStyle="#d18a82";ctx.fillRect(294,311,12,4);
+ // lanterns, warm windows and night glows
+ function lantern(x,y){let g=ctx.createRadialGradient(x,y,1,x,y,30);g.addColorStop(0,"#ffd78b88");g.addColorStop(1,"#ffd78b00");ctx.fillStyle=g;ctx.fillRect(x-30,y-30,60,60);ctx.fillStyle="#493b38";ctx.fillRect(x-5,y-13,10,17);ctx.fillStyle="#ffd78b";ctx.fillRect(x-3,y-10,6,11);ctx.fillStyle="#f8e8b6";ctx.fillRect(x-1,y-8,2,7)}
+ lantern(340,191);lantern(478,278);lantern(625,342);if(night){let g=ctx.createRadialGradient(195,210,2,195,210,125);g.addColorStop(0,"#ffc87944");g.addColorStop(1,"#ffc87900");ctx.fillStyle=g;ctx.fillRect(65,90,260,250)}
+ // swing, picnic table, flower patches
+ ctx.strokeStyle="#4c3a3b";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(585,20);ctx.lineTo(585,112);ctx.moveTo(625,20);ctx.lineTo(625,112);ctx.stroke();ctx.fillStyle="#9b704e";ctx.fillRect(574,111,62,7);
+ ctx.fillStyle="#73533e";ctx.fillRect(400,212,90,12);ctx.fillRect(410,224,6,29);ctx.fillRect(476,224,6,29);ctx.fillStyle="#b58a62";ctx.fillRect(404,205,83,9);
+ for(let i=0;i<110;i++){let x=(i*61)%720,y=255+(i*37)%160;ctx.fillStyle=["#e9b1b2","#f2d18a","#e8e2c7","#c7a6d7"][i%4];ctx.fillRect(x,y,3,3);ctx.fillStyle="#54794e";ctx.fillRect(x+1,y+3,2,4)}
+ // characters follow world coordinates, retaining shared positions
+ function avatar(type,pos,phase,label){const p=isoPoint(pos.x,pos.y);ctx.save();ctx.translate(p.x-28,p.y-48);ctx.scale(1.15,1.15);drawCharacter(type,0,0,phase);ctx.restore();txt(label,p.x,p.y-55,9,"#fff0e6")}
+ let c=own();let other=otherType();if(otherMember&&remote.location===locationNow)avatar(other,{x:remote.x,y:remote.y},performance.now()/180,otherMember.nickname||"ЛИКУСЯ");avatar(ownType(),{x:c.x,y:c.y},c.phase,member?.nickname||"ДИМКА");
+ // floating heart / flower actions in world space
+ if(Date.now()<hugUntil){let p=isoPoint((c.x+remote.x)/2,(c.y+remote.y)/2-55);ctx.font="25px serif";ctx.fillText("♥",p.x,p.y-Math.sin(t*7)*8)}
+ if(flowerGift){let p=isoPoint(flowerGift.x||c.x,flowerGift.y||c.y-40);ctx.font="20px serif";ctx.fillText("🌷",p.x,p.y)}
+ // day/night ambience and fireflies
+ for(let i=0;i<24;i++){let x=(i*113+Math.sin(t*.8+i)*12)%720,y=80+(i*71)%330;ctx.globalAlpha=.25+.45*(.5+.5*Math.sin(t*2+i));ctx.fillStyle=night?"#ffe7a0":"#f5e8bd";ctx.fillRect(x,y,2,2)}ctx.globalAlpha=1;
+}
+</script>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark}
@@ -209,6 +258,29 @@ canvas{width:100%;height:100%;object-fit:fill;image-rendering:pixelated;filter:s
 .footer{display:none}#login{position:relative;z-index:20;max-width:420px;margin:16vh auto;background:#211d32;border-color:#9c80aa}
 }
 @media(max-width:849px){#photoAddButton{display:none}}
+
+/* DUO//OS REFERENCE REBUILD · landscape scene and responsive HUD */
+html,body{min-height:100%;background:#11101d;color:#f5e9df}
+body{background:radial-gradient(ellipse at 50% 0%,#30243d,#11101d 70%);font-family:ui-monospace,Menlo,monospace}
+.app{width:100%;max-width:none;margin:0;padding:0;min-height:100dvh}
+header{position:fixed;z-index:20;top:16px;left:18px;width:255px;height:76px;padding:10px 14px;border:1px solid #b998c5aa;border-radius:17px;background:#1c1830eF;box-shadow:0 8px 26px #09081299;backdrop-filter:blur(10px)}
+.logo{font-size:26px;color:#fff0e8;letter-spacing:2px}.status{font-size:10px;color:#9bd38e;padding:5px 8px;border:0;background:transparent;box-shadow:none}
+#game{display:block;min-height:100dvh}.counter{position:fixed;z-index:20;right:18px;top:16px;width:210px;height:76px;margin:0;padding:10px 15px;border:1px solid #b998c5aa;border-radius:17px;background:#1c1830eF;box-shadow:0 8px 26px #09081299;backdrop-filter:blur(10px)}
+.counter>div:first-child{display:none}.counter>div:last-child{display:flex!important;align-items:center;gap:12px}.counter>div:last-child:before{content:'☾';font-size:35px;color:#ffd18b}.days{font-size:28px;color:#fff0e4}.counter small{font-size:10px;color:#c7b8d2}
+.scene-wrap{position:relative;width:100%;height:auto;aspect-ratio:12/7;margin:0;border:0;border-radius:0;overflow:hidden;background:#1c2431;box-shadow:none;isolation:isolate}
+.scene-wrap canvas{display:block;width:100%;height:100%;aspect-ratio:12/7;object-fit:fill;image-rendering:pixelated;filter:none;touch-action:manipulation}
+.scene-wrap:after{content:'';position:absolute;inset:0;z-index:2;pointer-events:none;box-shadow:inset 0 0 80px #0b0b1c88}
+.scene-hint{position:absolute;z-index:6;top:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:45%;padding:7px 12px;border:1px solid #c8a9d077;border-radius:14px;background:#1b1930c9;color:#f8e9dc;font-size:10px;backdrop-filter:blur(8px)}
+.location-tabs{position:absolute;z-index:8;left:18px;top:108px;bottom:auto;width:164px;display:flex;flex-direction:column;gap:4px;margin:0;padding:9px;border:1px solid #b998c5aa;border-radius:16px;background:#1b1931e8;box-shadow:0 8px 26px #09081288;backdrop-filter:blur(10px)}
+.location-tabs button{min-height:45px;padding:10px 12px;text-align:left;font-size:12px;border:1px solid transparent;border-radius:10px;background:transparent;color:#eadfed}.location-tabs button.active{background:#59435e;border-color:#c49acb;color:#fff1e9}
+.scene-action{z-index:9;max-width:220px;padding:6px;border:1px solid #d8b8ce99;border-radius:12px;background:#211b32ed;box-shadow:0 7px 20px #09091499}.scene-action button{min-width:0;max-width:190px;min-height:36px;padding:8px 10px;background:#8b6a87;color:#fff5ee;border-color:#d6b5d3;box-shadow:0 2px 0 #4d354d;font-size:9px}.scene-action-status{display:none}
+.legend{display:none}#interactionPanel{position:fixed;z-index:10;right:18px;bottom:18px;width:270px;margin:0;padding:12px;border:1px solid #b998c5aa;border-radius:16px;background:#1b1931eF;box-shadow:0 8px 26px #09081299;backdrop-filter:blur(10px)}#interactionPanel .panel-title{color:#e5c9e6;font-size:10px}#interactionPanel .actions{grid-template-columns:1fr 1fr;gap:6px}#interactionPanel button{padding:10px 5px;font-size:10px;background:#383149;border-color:#746181}#interactionPanel .message{padding:7px;margin-top:7px;min-height:0;background:#29243a;font-size:9px}
+#activityPanel{position:fixed;z-index:10;right:18px;bottom:190px;width:270px;margin:0;padding:12px;border:1px solid #b998c5aa;border-radius:16px;background:#1b1931eF;box-shadow:0 8px 26px #09081299;backdrop-filter:blur(10px)}#activityPanel .panel-title{font-size:10px;color:#e5c9e6;margin-bottom:6px}#activityPanel .activity-desc{font-size:10px;line-height:1.4}
+#questPanel,#eventsPanel,#accountPanel{display:none}#photoPanel{position:fixed;z-index:10;left:18px;bottom:16px;width:min(500px,48vw);margin:0;padding:9px 11px;border:1px solid #b998c5aa;border-radius:16px;background:#1b1931eF;box-shadow:0 8px 26px #09081299;backdrop-filter:blur(10px)}#photoPanel .panel-title,#photoPanel .wall-label,#photoPanel>.message{display:none}#photoPanel .wall-grid{display:flex;gap:10px;max-height:none;overflow-x:auto;padding:0}#photoPanel .frame{flex:0 0 82px;padding:3px;background:#4b3b57;border:1px solid #b998c5;border-radius:8px;box-shadow:none}#photoPanel .frame img{height:78px;border-radius:5px}#photoPanel .frame p{display:none}#photoPanel .trash-photo{width:21px;height:21px}#photoAddButton{position:fixed;z-index:11;left:calc(min(500px,48vw) + 28px);bottom:25px;width:62px;height:62px;border-radius:14px;background:#342b49;border:1px solid #b998c5;font-size:28px}
+#uploadPanel{position:fixed;z-index:15;left:18px;bottom:100px;width:270px;margin:0;padding:13px;border:1px solid #b998c5;background:#1b1931f5}#uploadPanel.open{display:block}.footer{display:none}
+@media(max-width:849px){header{top:8px;left:8px;width:auto;height:48px;padding:6px 10px;border-radius:12px}.logo{font-size:17px}.status{font-size:8px}.counter{top:8px;right:8px;width:auto;height:48px;padding:5px 9px;border-radius:12px}.counter>div:last-child:before{font-size:23px}.days{font-size:19px}.counter small{font-size:8px}.scene-wrap{aspect-ratio:12/7;margin-top:0}.scene-hint{top:60px;font-size:8px;max-width:60%}.location-tabs{left:8px;top:62px;width:112px;padding:5px;gap:3px;border-radius:11px}.location-tabs button{min-height:32px;padding:6px 8px;font-size:9px}.scene-action{max-width:150px}.scene-action button{max-width:140px;font-size:8px;padding:7px}.#interactionPanel{position:relative;right:auto;bottom:auto;width:auto;margin:10px;padding:10px}.#activityPanel{position:relative;right:auto;bottom:auto;width:auto;margin:10px;padding:10px}.#photoPanel{position:relative;left:auto;bottom:auto;width:auto;margin:10px;padding:9px}#photoAddButton{position:relative;left:auto;bottom:auto;margin:0 10px 10px;width:48px;height:48px}#uploadPanel{position:relative;left:auto;bottom:auto;width:auto;margin:10px}#game{padding-bottom:10px}}
+@media(max-width:420px){.scene-wrap{aspect-ratio:1/1.08}.scene-wrap canvas{object-fit:cover}.scene-hint{top:58px}.location-tabs{top:58px}.scene-action{max-width:130px}.scene-action button{max-width:120px}}
+@media(prefers-reduced-motion:reduce){.scene-wrap,.panel,.counter{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1148,13 +1220,8 @@ canvas.addEventListener("click",async ev=>{
 if(!member||!world)return;
 const r=canvas.getBoundingClientRect();
 const sx=(ev.clientX-r.left)*720/r.width,sy=(ev.clientY-r.top)*420/r.height;
-const dx=(sx-360)/.86,dy=(sy-30)/.47;
-if(locationNow==="home"){
- const wx=(dx+dy)/2,wy=(dy-dx)/2;
- if(wy<200&&wx>35&&wx<325){say("Фотографии смотри на общей фотостене ниже. ♡");return}
-}
-const x=clamp((dx+dy)/2,25,315),y=clamp((dy-dx)/2,65,365);
-if(sx<5||sx>715||sy<8||sy>412||Math.abs(dx)>430||Math.abs(dy)>470)return;
+const x=clamp((sx-80)/1.55,18,342),y=clamp((sy-90)/.72,55,390);
+if(sx<8||sx>712||sy<8||sy>412)return;
 let c=own();c.tx=x;c.ty=y;
 const {error}=await db.from("world_events").insert({
 world_id:world.id,member_id:member.id,event_type:"move",
