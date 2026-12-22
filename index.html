@@ -1159,7 +1159,7 @@ function renderDailyLife(){
 }
 function updateSceneActionHotspot(){
  const panel=el("sceneAction"),c=own();if(!panel)return;
- const spots={village:{x:282,y:344},home:{x:203,y:286},forest:{x:296,y:320},lake:{x:281,y:294}};
+ const spots={village:{x:305,y:356},home:{x:203,y:286},forest:{x:296,y:320},lake:{x:281,y:294}};
  const spot=spots[locationNow];
  if(!member||!c||!spot){panel.style.display="none";return}
  const near=Math.hypot((c.x+22)-spot.x,(c.y+55)-spot.y)<94;
@@ -1168,11 +1168,22 @@ function updateSceneActionHotspot(){
  panel.style.left=(spot.x/360*100)+"%";panel.style.top=(spot.y/420*100)+"%";
  panel.style.transform=spot.x>=220?"translate(-100%,-100%)":"translate(-50%,-100%)";
 }
+function activityKindForLocation(loc){
+ return {village:"seeds",home:"tea",forest:"treasure",lake:"fish"}[loc]||null;
+}
+function isActivityCompleted(loc){
+ const kind=activityKindForLocation(loc);
+ return !!kind&&eventsCache.some(e=>e.event_type==="activity"&&e.event_data?.kind===kind);
+}
 function renderActivity(){
  const info=activityInfo[locationNow]||activityInfo.village;
  el("activityIcon").textContent=info.icon;el("activityName").textContent=info.name;el("activityPlace").textContent=info.place;el("activityDesc").textContent=info.desc;
  const b=el("activityButton"),status=el("sceneActionStatus");
  b.disabled=false;
+ if(isActivityCompleted(locationNow)){
+  b.textContent="✓ УЖЕ ВЫПОЛНЕНО";b.disabled=true;status.textContent="Это задание уже завершено в вашем общем мире ♡";
+  return;
+ }
  if(locationNow==="lake"&&fishingState==="waiting"){b.textContent="ЖДЁМ ПОКЛЁВКУ…";b.disabled=true;status.textContent="Поплавок на воде. Следи за ним внимательно…"}
  else if(locationNow==="lake"&&fishingState==="bite"){b.textContent="🎣 ПОДСЕЧЬ!";status.textContent="КЛЮЁТ! Поплавок ушёл под воду!"}
  else if(locationNow==="lake"){b.textContent="🎣 ЗАКИНУТЬ УДОЧКУ";status.textContent="Забрось удочку и дождись поклёвки."}
@@ -1180,6 +1191,9 @@ function renderActivity(){
  else{b.textContent=info.button;status.textContent=locationNow==="village"?"Клумбы ждут заботы 🌼":"Дома пахнет свежим чаем ☕"}
 }
 async function saveActivity(kind,reward,emoji){
+ if(eventsCache.some(e=>e.event_type==="activity"&&e.event_data?.kind===kind)){
+  say("Это задание уже выполнено в вашем общем мире. ♡");renderActivity();return;
+ }
  const data={kind,reward,emoji,by:member.nickname,location:locationNow,message:member.nickname+" "+reward.toLowerCase()+" "+emoji};
  const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"activity",event_data:data});
  if(error){say("Не удалось сохранить находку: "+error.message);return}
@@ -1188,6 +1202,9 @@ async function saveActivity(kind,reward,emoji){
 }
 async function doActivity(){
   if(!member||!world)return;
+  if(isActivityCompleted(locationNow)){
+   say("Это задание уже выполнено в вашем общем мире. ♡");renderActivity();return;
+  }
   startActionMotion(locationNow);
  if(locationNow==="lake"){
   if(fishingState==="idle"){
