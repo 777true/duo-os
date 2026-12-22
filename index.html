@@ -205,6 +205,23 @@ button:focus-visible,input:focus-visible{outline:2px solid #e8d6a9;outline-offse
 <button data-location="home" onclick="changeLocation('home')">🪟 Домик</button>
 <button data-location="forest" onclick="changeLocation('forest')">🌲 Лес</button>
 <button data-location="lake" onclick="changeLocation('lake')">🌙 Озеро</button>
+<button data-location="casino" id="casinoTab" style="display:none" onclick="changeLocation('casino')">🎰 Тайное казино</button>
+</div>
+<div class="panel" style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+<span class="muted" style="font-size:10px">ЗВУКИ И АТМОСФЕРА</span>
+<button id="soundToggle" onclick="toggleSound()">🔊 Звуки: выкл.</button>
+<button id="musicToggle" onclick="toggleMusic()">♫ Музыка: выкл.</button>
+</div>
+<div class="panel" id="casinoPanel" style="display:none">
+<div class="panel-title">🎰 ПОЛУНОЧНОЕ КАЗИНО</div>
+<div class="muted" id="casinoBalance">Монеты: 100</div>
+<p class="muted">Только игровые монеты. Здесь нет реальных денег и покупок.</p>
+<div class="actions">
+<button onclick="playCasino('slots')">🎰 Слоты · 10</button>
+<button onclick="playCasino('dice')">🎲 Кости · 10</button>
+<button onclick="playCasino('blackjack')">🂡 Блэкджек · 10</button>
+</div>
+<div class="message" id="casinoMessage">Ставка 10 монет. Испытай удачу!</div>
 </div>
 
 <div class="legend">
@@ -298,7 +315,7 @@ const canvas=document.getElementById("world"),ctx=canvas.getContext("2d");
 ctx.scale(2,2);
 ctx.imageSmoothingEnabled=false;
 
-const names={village:"Деревня",home:"Домик",forest:"Лес",lake:"Озеро"};
+const names={village:"Деревня",home:"Домик",forest:"Лес",lake:"Озеро",casino:"Полуночное казино"};
 const messages={
 hug:"Вы обнялись. ♡ Пусть этот момент останется с вами.",
 flower:"Маленький цветок для самого близкого человека. ✿",
@@ -311,6 +328,7 @@ rabbit:{x:220,y:300,tx:220,ty:300,phase:0}
 };
 let hugPair=false,hugFrom=null;
 let fishingState="idle",fishingTimer=null,fishingDeadline=0,treasureStep=0;
+let soundEnabled=false,musicEnabled=false,audioCtx=null,musicTimer=null,casinoCoins=Number(localStorage.getItem("duoCasinoCoins")||100);
 const fishCatalog=[
  {id:"minnow",name:"Пескарик",emoji:"🐟",rarity:"Обычная",weight:38},
  {id:"carp",name:"Карп",emoji:"🐠",rarity:"Обычная",weight:27},
@@ -438,8 +456,8 @@ const p={
 village:["#a8c39d","#78966e","#91aa7c"],
 home:["#b99b78","#8b7059","#d0b894"],
 forest:["#68886c","#3e654d","#547b5a"],
-lake:["#8db6b6","#4f8289","#76a6a4"]
-}[locationNow];
+lake:["#8db6b6","#4f8289","#76a6a4"],casino:["#332b42","#211d31","#40314c"]
+}[locationNow]||["#332b42","#211d31","#40314c"];
 rect(0,0,360,420,p[0]);rect(0,210,360,210,p[1]);rect(0,300,360,120,p[2]);
 if(locationNow==="village"){
 rect(145,190,75,230,"#c5ad83");rect(158,190,48,230,"#ddc69b");
@@ -472,6 +490,12 @@ for(let i=0;i<16;i++)flower(10+i*22,350+(i%4)*12,i%2?"#e6b5b4":"#e7d58d");
 rect(35,180,5,65,"#77583f");rect(30,177,15,8,"#9c7951");
 rect(265,180,5,65,"#77583f");rect(260,177,15,8,"#9c7951");
 txt("QUIET FOREST",115,395,10,"#f0e9ce");
+}else if(locationNow==="casino"){
+rect(22,35,316,340,"#4a3652");rect(35,52,290,300,"#201a2c");
+rect(52,82,75,105,"#7d435d");rect(142,82,75,105,"#7d435d");rect(232,82,75,105,"#7d435d");
+for(let i=0;i<3;i++){rect(58+i*90,91,62,70,"#171421");txt("✦",76+i*90,136,24,"#f4d28c");}
+rect(75,230,210,8,"#a47b59");rect(92,238,8,50,"#76543f");rect(260,238,8,50,"#76543f");
+txt("MIDNIGHT CLUB",116,320,11,"#f4d28c");
 }else if(locationNow==="lake"){
 rect(24,105,312,245,"#477d88");rect(34,115,292,225,"#7db0ae");
 rect(45,150,270,4,"#b9d8c7");rect(65,205,225,4,"#c7dfd1");
@@ -1020,10 +1044,11 @@ if(error)say("Ошибка движения: "+error.message);
 
 async function changeLocation(loc){
 if(!names[loc]||!member)return;
+if(loc==="casino"&&!casinoUnlocked()){say("Секрет ещё закрыт. Поймай 3 разных вида рыб и найди лесное сокровище.");return;}
 locationNow=loc;footstepPuffs=[];lastFootstepStep=-1;rewardPop=null;
 renderActivity();
 document.querySelectorAll(".location-tabs button").forEach(b=>b.classList.toggle("active",b.dataset.location===loc));
-let starts={village:[125,300],home:[160,320],forest:[130,300],lake:[145,300]};
+let starts={village:[125,300],home:[160,320],forest:[130,300],lake:[145,300],casino:[160,320]};
 let c=own();c.x=c.tx=starts[loc][0];c.y=c.ty=starts[loc][1];
 drawWorld();
 const {error}=await db.from("world_events").insert({world_id:world.id,member_id:member.id,event_type:"move",event_data:{x:c.x,y:c.y,location:loc,by:member.nickname}});
@@ -1199,6 +1224,9 @@ function isActivityCompleted(loc){
 }
 function renderActivity(){
   const info=activityInfo[locationNow]||activityInfo.village;
+  updateCasinoAccess();
+  el("casinoPanel").style.display=locationNow==="casino"?"block":"none";
+  if(locationNow==="casino"){el("sceneAction").style.display="none";renderCasinoBalance();return;} else {el("sceneAction").style.display="flex";}
   el("activityIcon").textContent=info.icon;el("activityName").textContent=info.name;el("activityPlace").textContent=info.place;el("activityDesc").textContent=locationNow==="lake"?"Лови разные виды рыб, ищи редкие экземпляры и вместе заполняйте бестиарий. Рыбачить можно сколько угодно!":info.desc;
   const b=el("activityButton"),status=el("sceneActionStatus");b.disabled=false;
   if(locationNow==="lake"&&fishingState==="waiting"){b.textContent="ЖДЁМ ПОКЛЁВКУ…";b.disabled=true;status.textContent="Поплавок на воде. Следи за ним внимательно…"}
@@ -1228,7 +1256,8 @@ async function saveActivity(kind,reward,emoji){
 }
 async function doActivity(){
   if(!member||!world)return;
-  if(isActivityCompleted(locationNow)){
+  if(locationNow==="lake"){ /* fishing is repeatable and never consumes the one-time activity slot */ }
+  else if(isActivityCompleted(locationNow)){
    say("Это задание уже выполнено в вашем общем мире. ♡");renderActivity();return;
   }
   startActionMotion(locationNow);
@@ -1251,6 +1280,48 @@ async function doActivity(){
  const info=activityInfo[locationNow],kind={village:"seeds",home:"tea"}[locationNow];
  await saveActivity(kind,info.reward,info.emoji);
 }
+
+function casinoUnlocked(){
+ const species=new Set(eventsCache.filter(e=>e.event_type==="catch").map(e=>e.event_data?.fishId).filter(Boolean));
+ const treasure=eventsCache.some(e=>e.event_type==="activity"&&e.event_data?.kind==="treasure");
+ return species.size>=3&&treasure;
+}
+function updateCasinoAccess(){
+ const unlocked=casinoUnlocked(),tab=el("casinoTab");
+ if(tab)tab.style.display=unlocked?"block":"none";
+ if(!unlocked&&locationNow==="casino")changeLocation("village");
+}
+function renderCasinoBalance(){el("casinoBalance").textContent="Монеты: "+casinoCoins;localStorage.setItem("duoCasinoCoins",String(casinoCoins));}
+function getAudio(){if(!audioCtx)audioCtx=new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==="suspended")audioCtx.resume();return audioCtx;}
+function tone(freq,duration=.12,type="sine",volume=.045){
+ if(!soundEnabled)return;try{const a=getAudio(),o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+duration);o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+duration);}catch(e){}
+}
+function sfx(kind){const seq=kind==="catch"?[660,880,1100]:kind==="click"?[440]:kind==="win"?[523,659,784,1047]:[220,165];seq.forEach((n,i)=>setTimeout(()=>tone(n,.13,"triangle"),i*90));}
+function toggleSound(){soundEnabled=!soundEnabled;el("soundToggle").textContent=soundEnabled?"🔊 Звуки: вкл.":"🔊 Звуки: выкл.";if(soundEnabled)sfx("win");}
+function toggleMusic(){
+ musicEnabled=!musicEnabled;el("musicToggle").textContent=musicEnabled?"♫ Музыка: вкл.":"♫ Музыка: выкл.";
+ if(musicTimer){clearInterval(musicTimer);musicTimer=null;}
+ if(musicEnabled){let step=0;const notes=[196,247,294,247,220,262,330,262];musicTimer=setInterval(()=>{if(!musicEnabled)return;const was=soundEnabled;soundEnabled=true;tone(notes[step++%notes.length],.42,"sine",.012);soundEnabled=was;},620);}
+}
+function playCasino(game){
+ if(casinoCoins<10){el("casinoMessage").textContent="Монет не хватает. Возвращайся позже за новыми находками.";return;}
+ casinoCoins-=10;let result="",win=0;
+ if(game==="slots"){
+  const icons=["🍒","🍀","⭐","💎","🌙"],a=icons[Math.floor(Math.random()*5)],b=icons[Math.floor(Math.random()*5)],c=icons[Math.floor(Math.random()*5)];
+  result=a+"  "+b+"  "+c;
+  if(a===b&&b===c)win=100;else if(a===b||b===c||a===c)win=25;
+ }else if(game==="dice"){
+  const a=1+Math.floor(Math.random()*6),b=1+Math.floor(Math.random()*6);result="🎲 "+a+" + "+b;
+  if(a===b)win=50;else if(a+b>=9)win=20;
+ }else{
+  const draw=()=>1+Math.floor(Math.random()*13),val=x=>Math.min(x,10);
+  const player=val(draw())+val(draw()),dealer=val(draw())+val(draw());result="Твои карты: "+player+" · Дилер: "+dealer;
+  if(player<=21&&(player>dealer||dealer>21))win=30;else if(player===dealer)win=10;
+ }
+ casinoCoins+=win;renderCasinoBalance();el("casinoMessage").textContent=result+(win?" · Победа! +"+win+" монет ✨":" · В этот раз без выигрыша.");
+ sfx(win?"win":"lose");
+}
+
 function openLetter(letter){
  el("letterBody").textContent=letter?.message||"";
  el("letterMeta").textContent=(letter?.by||"ТВОЙ ЧЕЛОВЕК").toUpperCase()+" · "+new Date(letter?.created_at||Date.now()).toLocaleDateString("ru-RU");
